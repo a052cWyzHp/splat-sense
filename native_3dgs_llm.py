@@ -171,6 +171,39 @@ def grade_ripeness_from_stats(redness_idx: float, red_frac: float, yellow_frac: 
     return "unripe"
 
 
+def normalize_scene_geom_6d_py(
+    geom_list: list[list[float]] | list[tuple[float, ...]],
+) -> tuple[list[list[float]], list[float], float]:
+    """Normalize scene object boxes [cx,cy,cz,ex,ey,ez] into canonical [-1, 1]^3 unit cube.
+    Returns (norm_geom_6d, scene_center_3d, scene_scale). Preserves all 8-octant bearings & NN order."""
+    if not geom_list:
+        return [], [0.0, 0.0, 0.0], 1.0
+    m = float(len(geom_list))
+    sc_x = sum(float(g[0]) for g in geom_list) / m
+    sc_y = sum(float(g[1]) for g in geom_list) / m
+    sc_z = sum(float(g[2]) for g in geom_list) / m
+    max_half = 1e-4
+    for g in geom_list:
+        max_half = max(
+            max_half,
+            abs(float(g[0]) - sc_x) + 0.5 * abs(float(g[3])),
+            abs(float(g[1]) - sc_y) + 0.5 * abs(float(g[4])),
+            abs(float(g[2]) - sc_z) + 0.5 * abs(float(g[5])),
+        )
+    norm_out = [
+        [
+            (float(g[0]) - sc_x) / max_half,
+            (float(g[1]) - sc_y) / max_half,
+            (float(g[2]) - sc_z) / max_half,
+            abs(float(g[3])) / max_half,
+            abs(float(g[4])) / max_half,
+            abs(float(g[5])) / max_half,
+        ]
+        for g in geom_list
+    ]
+    return norm_out, [sc_x, sc_y, sc_z], max_half
+
+
 def assert_zero_leakage(
     train_ids: list[str] | set[str],
     val_ids: list[str] | set[str],
@@ -202,6 +235,18 @@ try:
         z_floor = float(np.percentile(pts_rot[:, 2], 2.0))
         offset = np.array([xy_c[0], xy_c[1], z_floor], dtype=np.float32)
         return (pts_rot - offset[None, :]).astype(np.float32), R, offset
+
+    def normalize_scene_geom_6d_unit_cube(geom_6d: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
+        """Center object boxes at mean centroid and scale by max half-extent into canonical [-1, 1]^3 cube."""
+        g = np.asarray(geom_6d, dtype=np.float32)
+        if g.ndim != 2 or len(g) == 0:
+            return g.copy(), np.zeros(3, dtype=np.float32), 1.0
+        scene_center = g[:, :3].mean(axis=0).astype(np.float32)
+        half_ext = 0.5 * np.abs(g[:, 3:])
+        scene_scale = max(float(np.max(np.abs(g[:, :3] - scene_center[None, :]) + half_ext)), 1e-4)
+        norm_cent = (g[:, :3] - scene_center[None, :]) / scene_scale
+        norm_ext = np.abs(g[:, 3:]) / scene_scale
+        return np.concatenate([norm_cent, norm_ext], axis=-1).astype(np.float32), scene_center, scene_scale
 
     def rotate_geom_6d_z_yaw(geom_6d: np.ndarray, yaw_deg: float) -> np.ndarray:
         """Rotate canonical [cx, cy, cz, ex, ey, ez] around +Z axis (updates rotated AABB extents)."""

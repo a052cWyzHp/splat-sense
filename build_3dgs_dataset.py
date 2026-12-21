@@ -46,6 +46,7 @@ from native_3dgs_llm import (
     dominant_color_name_from_rgb,
     grade_ripeness_from_stats,
     load_uni3d_small,
+    normalize_scene_geom_6d_unit_cube,
     preprocess_object_points,
     rotate_geom_6d_z_yaw,
 )
@@ -425,7 +426,12 @@ def encode_scenes_uni3d(scenes: list[dict[str, Any]], device: str = "cuda", batc
     for sid, rec in packed.items():
         rec["uni3d"] = torch.from_numpy(np.stack(rec["uni3d"], axis=0).astype(np.float32))
         rec["color_6d"] = torch.from_numpy(np.stack(rec["color_6d"], axis=0).astype(np.float32))
-        rec["geom_6d"] = torch.from_numpy(np.stack(rec["geom_6d"], axis=0).astype(np.float32))
+        raw_g = np.stack(rec["geom_6d"], axis=0).astype(np.float32)
+        norm_g, s_center, s_scale = normalize_scene_geom_6d_unit_cube(raw_g)
+        rec["raw_geom_6d"] = torch.from_numpy(raw_g)
+        rec["geom_6d"] = torch.from_numpy(norm_g)
+        rec["scene_center"] = torch.from_numpy(s_center)
+        rec["scene_scale"] = float(s_scale)
 
     # Sanity check diversity of Uni3D features
     sample_f = feats_out[:min(64, len(feats_out))]
@@ -472,6 +478,7 @@ def generate_qa_for_scenes(
             continue
         is_orchard = sc["domain"] == "orchard"
         g_base = sc["geom_6d"].numpy()
+        scene_scale = float(sc.get("scene_scale", 1.0))
         labels = sc["labels"]
         cnames = sc["color_names"]
         rips = sc["ripeness"]
@@ -548,7 +555,7 @@ def generate_qa_for_scenes(
                 dist = float(np.linalg.norm(g_rot[j, :3] - g_rot[i, :3]))
                 q = f"What is the 3D Euclidean distance between [{i}] and [{j}]?"
                 a = f"Distance from [{i}] ({p_lbls[i]}) to [{j}] ({p_lbls[j]}) is {dist:.2f} units."
-                records.append(_make_qa_record(sid, perm, yaw, "distance", q, a, {"i": i, "j": j, "distance": round(dist, 3)}))
+                records.append(_make_qa_record(sid, perm, yaw, "distance", q, a, {"i": i, "j": j, "distance": round(dist, 4), "raw_distance": round(dist * scene_scale, 4), "scene_scale": round(scene_scale, 5)}))
             elif task == "nearest":
                 i = rng.randrange(m)
                 dists = [(float(np.linalg.norm(g_rot[j, :3] - g_rot[i, :3])), j) for j in range(m) if j != i]
@@ -557,7 +564,7 @@ def generate_qa_for_scenes(
                 if rng.random() < 0.5 or len(dists) < 2:
                     q = f"Which object is closest to [{i}]?"
                     a = f"The closest object to [{i}] ({p_lbls[i]}) is [{nn_j}] ({p_lbls[nn_j]}) at {nn_d:.2f} units."
-                    records.append(_make_qa_record(sid, perm, yaw, "nearest", q, a, {"query_id": i, "target_id": nn_j, "distance": round(nn_d, 3)}))
+                    records.append(_make_qa_record(sid, perm, yaw, "nearest", q, a, {"query_id": i, "target_id": nn_j, "distance": round(nn_d, 4), "raw_distance": round(nn_d * scene_scale, 4), "scene_scale": round(scene_scale, 5)}))
                 else:
                     a_j, b_j = rng.sample([j for j in range(m) if j != i], 2)
                     da = float(np.linalg.norm(g_rot[a_j, :3] - g_rot[i, :3]))
@@ -566,7 +573,7 @@ def generate_qa_for_scenes(
                     dc = min(da, db)
                     q = f"Which is closer to [{i}]: [{a_j}] or [{b_j}]?"
                     a = f"[{closer}] ({p_lbls[closer]}) is closer to [{i}] at {dc:.2f} units (vs {max(da,db):.2f})."
-                    records.append(_make_qa_record(sid, perm, yaw, "nearest", q, a, {"query_id": i, "target_id": closer, "distance": round(dc, 3)}))
+                    records.append(_make_qa_record(sid, perm, yaw, "nearest", q, a, {"query_id": i, "target_id": closer, "distance": round(dc, 4), "raw_distance": round(dc * scene_scale, 4), "scene_scale": round(scene_scale, 5)}))
             elif task == "perspective" and m >= 3:
                 o_i, f_i, t_i = rng.sample(range(m), 3)
                 rel = compute_octant_relation_zup(g_rot[o_i, :3].tolist(), g_rot[f_i, :3].tolist(), g_rot[t_i, :3].tolist())
@@ -606,14 +613,16 @@ def write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out_dir", type=str, default="/content/v3_dataset")
+    parser.add_argument("--out_dir", type=str, default="/content/v3_2_dataset")
     parser.add_argument("--scannet_cache", type=str, default="/content/scannet_cache")
-    parser.add_argument("--n_scannet_train", type=int, default=55)
+    parser.add_argument("--n_scannet_train", type=int, default=250)
     parser.add_argument("--n_scannet_val", type=int, default=5)
-    parser.add_argument("--stage1_target", type=int, default=7500)
-    parser.add_argument("--stage2_target", type=int, default=26500)
+    parser.add_argument("--fixed_val_scenes", type=str, default="", help="Comma-separated ScanNet val scene IDs to lock for A/B parity")
+    parser.add_argument("--stage1_target", type=int, default=12000)
+    parser.add_argument("--stage2_target", type=int, default=32000)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--flashsplat_masks", type=str, default="", help="Optional .pt file from extract_flashsplat_masks.py")
+    parser.add_argument("--unit_cube_norm", action=argparse.BooleanOptionalAction, default=True, help="Normalize every scene into canonical [-1,1]^3 unit cube")
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir)
@@ -622,11 +631,14 @@ def main() -> None:
     cache_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Discover & download ScanNet scenes in parallel (fetch extra candidates in case any scene skips)
+    fixed_val_ids = [s.strip() for s in args.fixed_val_scenes.split(",") if s.strip()]
     total_needed = args.n_scannet_train + args.n_scannet_val
-    candidates = list_scannet_scenes(n_total=total_needed + 18, seed=42)
-    print(f"Downloading {len(candidates)} candidate ScanNet scenes from {SCANNET_REPO}...")
+    candidates = list_scannet_scenes(n_total=total_needed + 45, seed=42)
+    if fixed_val_ids:
+        candidates = list(dict.fromkeys(fixed_val_ids + candidates))
+    print(f"Downloading/parsing up to {len(candidates)} candidate ScanNet scenes (locking {len(fixed_val_ids)} val IDs)...")
     t0 = time.time()
-    scannet_parsed: list[dict[str, Any]] = []
+    scannet_by_id: dict[str, dict[str, Any]] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
         futs = {ex.submit(_download_scannet_scene, sid, cache_dir): sid for sid in candidates}
         for fut in concurrent.futures.as_completed(futs):
@@ -636,13 +648,17 @@ def main() -> None:
                 continue
             parsed = parse_scannet_scene(sid, paths)
             if parsed is not None:
-                scannet_parsed.append(parsed)
-                if len(scannet_parsed) >= total_needed:
+                scannet_by_id[sid] = parsed
+                if len(scannet_by_id) >= total_needed and all(v in scannet_by_id for v in fixed_val_ids):
                     break
-    print(f"Parsed {len(scannet_parsed)} valid ScanNet scenes in {time.time()-t0:.1f}s.")
-    scannet_parsed.sort(key=lambda s: s["scene_id"])
-    val_scannet = scannet_parsed[:args.n_scannet_val]
-    train_scannet = scannet_parsed[args.n_scannet_val:]
+    print(f"Parsed {len(scannet_by_id)} valid ScanNet scenes in {time.time()-t0:.1f}s.")
+    if fixed_val_ids:
+        val_scannet = [scannet_by_id[v] for v in fixed_val_ids if v in scannet_by_id]
+        train_scannet = [scannet_by_id[k] for k in sorted(scannet_by_id.keys()) if k not in set(fixed_val_ids)][:args.n_scannet_train]
+    else:
+        scannet_parsed = [scannet_by_id[k] for k in sorted(scannet_by_id.keys())]
+        val_scannet = scannet_parsed[:args.n_scannet_val]
+        train_scannet = scannet_parsed[args.n_scannet_val:args.n_scannet_val + args.n_scannet_train]
 
     # 2. Load real 3DGS scenes + orchard ripeness scenes + strictly held-out test scenes
     train_3dgs, heldout_3dgs = build_real_and_orchard_3dgs_scenes(args.flashsplat_masks)

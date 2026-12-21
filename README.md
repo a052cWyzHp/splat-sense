@@ -1,6 +1,6 @@
 # Splat-Sense
 
-![Version](https://img.shields.io/badge/version-v3.1.0-0ea5e9)
+![Version](https://img.shields.io/badge/version-v3.2.0-0ea5e9)
 ![3DGS](https://img.shields.io/badge/3D-Gaussian%20Splatting-10b981)
 ![LLM](https://img.shields.io/badge/LLM-Qwen3--4B%20QLoRA-6366f1)
 ![3D Encoder](https://img.shields.io/badge/Encoder-Uni3D--Small-f59e0b)
@@ -13,15 +13,15 @@ Splat-Sense progresses through three Colab-Pro-friendly iterations:
 
 - **v1 (`spatial_3dgs_prototype.ipynb`)** — Multi-view 3DGS rendering + VLM grounding + SAM 2.1 + FlashSplat 3D lifting & highlighting.
 - **v2.1 (`spatial_3dgs_v2_reasoning.ipynb` + `video_to_3dgs_colab.ipynb`)** — Active 3D spatial reasoning agent with **RANSAC floor-plane alignment**, **de-overlapped top-down BEV cognitive maps**, deterministic **3D distance & 8-octant allocentric perspective math**, **video-to-3DGS reconstruction** (`VGGT-1B + gsplat`), and an **orchard apple ripeness grading** tool (`detect_and_grade_instances`).
-- **v3.1 (`train_native_3dgs_llm.ipynb` + `eval_native_3dgs_llm.ipynb`)** — Disentangled **2-token projector** (`<|obj_sem|>` for `Uni3D-Small + color_6d`, `<|obj_pos|>` for `FourierPos6D`) + tight **`SAM 2.1 + FlashSplat` foreground masks** (`0.967–0.996` purity on 15/16 3DGS objects). Held-out 3DGS grounding **4× (`5.56% → 22.22%`)** and unseen ScanNet val color **4.3× (`9.38% → 40.62%`)** with zero 2D renders and zero external VLM APIs (`4.44 GB` peak VRAM).
+- **v3.2 (`train_native_3dgs_llm.ipynb` + `eval_native_3dgs_llm.ipynb`)** — Disentangled **2-token projector** (`<|obj_sem|>` for `Uni3D-Small + color_6d`, `<|obj_pos|>` for `FourierPos6D`) + tight **`SAM 2.1 + FlashSplat` foreground masks** + canonical **`[-1, 1]` unit-cube scene normalization** + **250-room ScanNet scaling** (`265` scenes, `4,527` objects, `44,000` training pairs). Cured v3.1's 3DGS distance regression (`1.2577 → 0.4991`, `≤0.5u 68.18%`, `≤1.0u 86.36%`) and boosted unseen ScanNet val grounding (`15.62% → 40.62%`) and color (`9.38% → 62.50%`) with zero 2D renders and zero external VLM APIs (`4.44 GB` peak VRAM).
 
 ---
 
 ## Visual Highlights
 
-| v3.0 vs. v3.1 Controlled A/B Benchmark | v2.1 RANSAC Floor Alignment (`room.ply`) |
+| v3.0 vs. v3.1 vs. v3.2 Benchmark | v2.1 RANSAC Floor Alignment (`room.ply`) |
 | :---: | :---: |
-| ![v3.0 vs v3.1 A/B Comparison](results/v3_1_ab_comparison.jpg) | ![RANSAC Horizon Alignment A/B](results/ransac_horizon_ab.jpg) |
+| ![v3.0 vs v3.1 vs v3.2 Benchmark](results/v3_2_comparison.jpg) | ![RANSAC Horizon Alignment A/B](results/ransac_horizon_ab.jpg) |
 
 | House Tour 3DGS Spatial Grounding (`presello_room`) | Orchard Apple Ripeness Grading (`appleA`) |
 | :---: | :---: |
@@ -29,28 +29,37 @@ Splat-Sense progresses through three Colab-Pro-friendly iterations:
 
 ---
 
-## v3.0 Results & Limitations
+## v3.0 → v3.1 → v3.2 Results & Limitations
 
-Trained live on Colab Pro (`NVIDIA L4`, `22.0 GB` VRAM) over **70 scenes / 1,075 objects / 34,000 Q&A pairs** (`7,500` Stage 1 + `26,500` Stage 2, zero-leakage holdout for 2 real 3DGS rooms and 5 ScanNet validation rooms):
-- **Stage 1 (Projector-only, `12.6M` params):** `235` steps in `13.1 min`, peak VRAM **`5.73 GB`**, loss **`5.3419 → 0.7695`**
-- **Stage 2 (Projector + `Qwen3-4B` QLoRA `r=32, alpha=64`, `78.7M` params):** `829` steps in `82.4 min`, peak VRAM **`6.55 GB`**, loss **`3.0581 → 0.4441`**
-- **Zero-API Inference:** **`0` external VLM API calls**, **`0` 2D renders**, **`4.44 GB`** peak VRAM, **`3.47–3.63 s/q`** mean latency
+Trained live on Colab Pro (`NVIDIA L4`, `22.0 GB` VRAM) with **zero-API, zero-2D-render inference** (`0` external VLM calls, `0` 2D renders, `4.44 GB` peak eval VRAM, `~3.5–3.8 s/q` mean latency). v3.2 scales training to **265 scenes / 4,527 objects / 44,000 Q&A pairs** (`12,000` Stage 1 + `32,000` Stage 2, zero-leakage holdout for 2 real 3DGS rooms and 5 locked ScanNet validation rooms):
+- **v3.2 Stage 1 (Disentangled Projector, `19.16M` params):** `375` steps in `24.2 min`, peak VRAM **`6.17 GB`**, loss **`5.3349 → 0.6767`**
+- **v3.2 Stage 2 (Projector + `Qwen3-4B` QLoRA `r=32, alpha=64`, `85.2M` params):** `1,000` steps in `115.2 min`, peak VRAM **`6.98 GB`**, loss **`2.6566 → 0.3352`**
 
-| Split & Model | Grounding | Dist Parse / MAE / `≤0.5u` | Nearest | 8-Octant Exact (`±45°`) | Color |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Held-Out Real 3DGS — Base (`n=80`)** | `5.56%` | `0%` / — / `0%` | `64.29%`\* | `0.00%` (`0.00%`) | `0.00%` |
-| **Held-Out Real 3DGS — v3.0 (`n=80`)** | **`5.56%`** | **`100%` / `0.4815` / `63.64%`** | **`57.14%`** | **`33.33%` (`61.11%`)** | **`37.50%`** |
-| **Unseen ScanNet Val — Base (`n=160`)** | `0.00%` | `0%` / — / `0%` | `9.38%` | `0.00%` (`0.00%`) | `0.00%` |
-| **Unseen ScanNet Val — v3.0 (`n=160`)** | **`15.62%`** | **`100%` / `1.0277` / `34.38%`** | **`34.38%`** | **`25.00%` (`53.12%`)** | **`9.38%`** |
+### Held-Out Real 3DGS (`n=80`, `presello_room` + `my_room`)
 
-*\*Note:* The untrained base model emitted `[0] [1] [2]...` placeholder enumerations on `nearest`, triggering a fallback ID match on 9/14 held-out items. By contrast, v3.0 generated structured distance-justified comparisons (see [iteration3_report.md](iteration3_report.md) for verbatim transcripts and full methodology).
+| Model | Grounding | Norm Dist MAE (`≤0.25`) | Raw Dist MAE (`≤0.5u` / `≤1.0u`) | Nearest | 8-Octant Exact (`±45°`) | Color |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Base `Qwen3-4B`** | `5.56%` | — | — (`0%` / `0%`) | `64.29%`\* | `0.00%` (`0.00%`) | `0.00%` |
+| **v3.0 (`1-Tok + Sph`, 55 SN)** | `5.56%` | — | **`0.4815`** (`63.64%` / `68.18%`) | **`57.14%`** | **`33.33%`** (`61.11%`) | **`37.50%`** |
+| **v3.1 (`2-Tok + FS`, 55 SN)** | **`22.22%`** | — | `1.2577` (`31.82%` / `31.82%`) | `14.29%` | `16.67%` (`55.56%`) | `0.00%` |
+| **v3.2 (`UnitCube + 250 SN`)** | `5.56%` | `0.4833` (`31.82%`) | **`0.4991`** (**`68.18%`** / **`86.36%`**) | `35.71%` | `5.56%` (**`66.67%`**) | **`37.50%`** |
 
-### Known Limitations & v3.1 Roadmap
-- **Open-vocabulary object naming is currently weak (`5.56%` held-out 3DGS / `15.62%` ScanNet val):** While native 3D **geometry** transferred well (`63.6%` distance `≤0.5u`, `61.1%` `±45°` octant accuracy vs. `0%` base), held-out 3DGS objects were **sphere-cropped** around centroids (mixing in background wall/floor Gaussians), unlike the clean ScanNet instance masks seen in training — causing labels to collapse toward frequent indoor priors (`"box"`, `"couch"`).
-- **Small training scale & balanced orchard prior:** Only `55` indoor ScanNet rooms and `1` real orchard tree (`appleA` + 6 balanced color-augmented variants) were used, causing zero-shot `appleB` ripeness queries to fall back to a balanced `2 ripe / 2 turning / 2 unripe` prior instead of reading the redness score directly.
-- **Single soft-token bottleneck & 1-epoch schedule:** Compressing shape (`1024`), color (`6`), and Fourier coordinates (`150`) into **one** token (`[2560]`) forces semantics and geometry to compete during alignment.
-- **Inference latency (`~3.5 s/q`):** Greedy 4-bit NF4 decoding via Hugging Face `generate()` is unmerged and single-stream.
-- **Planned v3.1 upgrades:** Split semantic and geometry soft tokens (2–4 tokens/object), swap sphere crops for tight **SAM 2.1 + FlashSplat** foreground masks, scale training data 10× (`500+` scenes with multi-epoch Stage 1 and unstratified orchard ratios), and pair native 3D grounding with a **deterministic Python math tool head**.
+### Unseen ScanNet Validation (`n=160`, 5 Locked Rooms)
+
+| Model | Grounding | Norm Dist MAE (`≤0.25`) | Raw Dist MAE (`≤0.5u` / `≤1.0u`) | Nearest | 8-Octant Exact (`±45°`) | Color |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Base `Qwen3-4B`** | `0.00%` | — | — (`0%` / `0%`) | `9.38%` | `0.00%` (`0.00%`) | `0.00%` |
+| **v3.0 (`1-Tok + Sph`, 55 SN)** | `15.62%` | — | `1.0277` (`34.38%` / `59.38%`) | `34.38%` | **`25.00%`** (**`53.12%`**) | `9.38%` |
+| **v3.1 (`2-Tok + FS`, 55 SN)** | `15.62%` | — | `0.9382` (`34.38%` / **`62.50%`**) | **`43.75%`** | `18.75%` (`50.00%`) | `40.62%` |
+| **v3.2 (`UnitCube + 250 SN`)** | **`40.62%`** | **`0.2711`** (**`59.38%`**) | **`0.8833`** (**`46.88%`** / `59.38%`) | `25.00%` | **`25.00%`** (**`53.12%`**) | **`62.50%`** |
+
+*\*Note:* The untrained base model emitted `[0] [1] [2]...` placeholder enumerations on `nearest`, triggering a fallback ID match on 9/14 held-out items (`0%` parse rate on distance/perspective). See [iteration3_2_report.md](iteration3_2_report.md) for verbatim transcripts, `scene_scale` analysis, and full methodology.
+
+### Key Findings & v3.3 Roadmap
+- **Unit-cube `[-1, 1]` normalization cured cross-domain scale overfitting:** Putting metric ScanNet and arbitrary-scale VGGT-1B (`10.8×` `scene_scale` span between `presello_room=0.6867` and `room_3dgs=7.4154`) on the same ruler cut held-out 3DGS raw distance MAE by **60.3%** (`1.2577 → 0.4991`, `≤0.5u 68.18%`, `≤1.0u 86.36%`) and set new ScanNet distance bests (`norm MAE 0.2711`, `raw MAE 0.8833`).
+- **250-room ScanNet scaling strongly lifted *in-domain* semantics:** Unseen ScanNet grounding surged **`15.62% → 40.62%`** (`fwd 10% → 15% → 50.0%`) and color surged **`9.38% → 40.62% → 62.50%`**, with bearing MAE improving to **`62.86°`**.
+- **Domain imbalance (ScanNet:3DGS `55:1 → 250:1`):** Scaling ScanNet while keeping only **1** indoor real-3DGS training scene (`room_3dgs`) pulled held-out real-3DGS grounding back from **`22.22%` → `5.56%`** and diluted orchard `ripeness` to `1.2%` of Stage 2 (causing `appleB` to emit a memorized `Total 12: 4/4/4` template).
+- **Planned v3.3 upgrades:** Add 15–30 reconstructed indoor real-3DGS training scenes (with tight `SAM 2.1 + FlashSplat` masks), apply 3DGS-style point-cloud augmentations (floaters, Gaussian jitter, occlusion dropout) to ScanNet, add pairwise distance/ranking loss for `nearest`, and diversify orchard geometries/cluster counts.
 
 ---
 
@@ -62,21 +71,22 @@ Trained live on Colab Pro (`NVIDIA L4`, `22.0 GB` VRAM) over **70 scenes / 1,075
 | :--- | :---: | :--- |
 | [spatial_3dgs_v2_reasoning.ipynb](spatial_3dgs_v2_reasoning.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/a052cWyzHp/splat-sense/blob/main/spatial_3dgs_v2_reasoning.ipynb) | **v2.1 Active 3D Spatial Reasoning Agent** (recommended for interactive queries, BEV maps, `orchard_farm` mode, and live `viser` viewer) |
 | [video_to_3dgs_colab.ipynb](video_to_3dgs_colab.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/a052cWyzHp/splat-sense/blob/main/video_to_3dgs_colab.ipynb) | **Video-to-3DGS Builder** (`VGGT-1B + gsplat` pose-free or `COLMAP + gsplat`, YouTube snippet support, adaptive blur rejection) |
-| [train_native_3dgs_llm.ipynb](train_native_3dgs_llm.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/a052cWyzHp/splat-sense/blob/main/train_native_3dgs_llm.ipynb) | **v3.0 Two-Stage Trainer** (`Uni3D-Small` + `SwiGLU` projector + `Qwen3-4B` QLoRA on 70 scenes / 34,000 Q&A pairs) |
-| [eval_native_3dgs_llm.ipynb](eval_native_3dgs_llm.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/a052cWyzHp/splat-sense/blob/main/eval_native_3dgs_llm.ipynb) | **v3.0 Zero-API Evaluator** comparing trained native 3DGS-LLM against untrained random-projector `Qwen3-4B` |
+| [train_native_3dgs_llm.ipynb](train_native_3dgs_llm.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/a052cWyzHp/splat-sense/blob/main/train_native_3dgs_llm.ipynb) | **v3.2 Two-Stage Trainer** (`Uni3D-Small` + 2-token `DisentangledProjector3D` + `Qwen3-4B` QLoRA on 265 unit-cube-normalized scenes / 44,000 Q&A pairs) |
+| [eval_native_3dgs_llm.ipynb](eval_native_3dgs_llm.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/a052cWyzHp/splat-sense/blob/main/eval_native_3dgs_llm.ipynb) | **v3.2 Zero-API Evaluator** reporting normalized & rescaled raw-unit metrics in a 3-way v3.0 vs. v3.1 vs. v3.2 benchmark |
 | [spatial_3dgs_prototype.ipynb](spatial_3dgs_prototype.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/a052cWyzHp/splat-sense/blob/main/spatial_3dgs_prototype.ipynb) | **v1 Prototype** (lightweight single-turn lookup baseline) |
 
 ### Scripts, Guides & Reports
 
 | File | Description |
 | :--- | :--- |
-| [native_3dgs_llm.py](native_3dgs_llm.py) | Core v3.0 architecture (pure-PyTorch FPS/KNN `Uni3D-Small`, Fourier pos encoding, SwiGLU projector, soft-token injection, checkpoint save/load) |
-| [build_3dgs_dataset.py](build_3dgs_dataset.py) | 70-scene / 1,075-object / 34,000-pair zero-leakage dataset builder |
+| [native_3dgs_llm.py](native_3dgs_llm.py) | Core v3.2 architecture (pure-PyTorch FPS/KNN `Uni3D-Small`, unit-cube `[-1, 1]` normalization, Fourier pos encoding, 2-token `DisentangledProjector3D`, soft-token injection, checkpoint save/load) |
+| [build_3dgs_dataset.py](build_3dgs_dataset.py) | 265-scene / 4,527-object / 44,000-pair zero-leakage unit-cube dataset builder with tight FlashSplat masks and fixed val/test splits |
 | [COLAB_GUIDE.md](COLAB_GUIDE.md) | Step-by-step Google Colab Pro setup, API backends, and troubleshooting |
 | [research_findings.md](research_findings.md) | Foundational literature survey on 3D visual grounding, 3DGS language fields, and 3D MLLMs |
 | [video_to_3d_and_spatial_reasoning.md](video_to_3d_and_spatial_reasoning.md) | Comparison of video-to-3DGS pipelines vs. native video/3D spatial reasoning models |
 | [overnight_report.md](overnight_report.md) | Iteration 1 report (v1 → v2 active spatial reasoning agent) |
 | [iteration2_report.md](iteration2_report.md) | Iteration 2 report (v2.1 RANSAC alignment, BEV de-overlap, house tour, orchard ripeness) |
+| [iteration3_2_report.md](iteration3_2_report.md) | Iteration 3.2 report (unit-cube `[-1, 1]` normalization, 250-room ScanNet scaling, 3-way v3.0/v3.1/v3.2 benchmark) |
 | [iteration3_1_report.md](iteration3_1_report.md) | Iteration 3.1 report (controlled A/B: 2-token disentangled projector + tight FlashSplat masks vs. v3.0) |
 | [iteration3_report.md](iteration3_report.md) | Iteration 3 report (v3.0 native 3DGS-LLM live training, zero-API benchmark, and v3.1 roadmap) |
 
