@@ -1,6 +1,6 @@
 # Splat-Sense
 
-![Version](https://img.shields.io/badge/version-v3.0.0-0ea5e9)
+![Version](https://img.shields.io/badge/version-v3.1.0-0ea5e9)
 ![3DGS](https://img.shields.io/badge/3D-Gaussian%20Splatting-10b981)
 ![LLM](https://img.shields.io/badge/LLM-Qwen3--4B%20QLoRA-6366f1)
 ![3D Encoder](https://img.shields.io/badge/Encoder-Uni3D--Small-f59e0b)
@@ -13,15 +13,15 @@ Splat-Sense progresses through three Colab-Pro-friendly iterations:
 
 - **v1 (`spatial_3dgs_prototype.ipynb`)** — Multi-view 3DGS rendering + VLM grounding + SAM 2.1 + FlashSplat 3D lifting & highlighting.
 - **v2.1 (`spatial_3dgs_v2_reasoning.ipynb` + `video_to_3dgs_colab.ipynb`)** — Active 3D spatial reasoning agent with **RANSAC floor-plane alignment**, **de-overlapped top-down BEV cognitive maps**, deterministic **3D distance & 8-octant allocentric perspective math**, **video-to-3DGS reconstruction** (`VGGT-1B + gsplat`), and an **orchard apple ripeness grading** tool (`detect_and_grade_instances`).
-- **v3.0 (`train_native_3dgs_llm.ipynb` + `eval_native_3dgs_llm.ipynb`)** — Native 3DGS-LLM modality combining frozen **`BAAI/Uni3D-Small`** object features, **Fourier 3D positional encodings**, a **2-layer SwiGLU projector**, and **`Qwen/Qwen3-4B` QLoRA (`r=32, alpha=64`)** running with **zero 2D renders** and **zero external VLM API calls** at inference (`4.44 GB` peak VRAM).
+- **v3.1 (`train_native_3dgs_llm.ipynb` + `eval_native_3dgs_llm.ipynb`)** — Disentangled **2-token projector** (`<|obj_sem|>` for `Uni3D-Small + color_6d`, `<|obj_pos|>` for `FourierPos6D`) + tight **`SAM 2.1 + FlashSplat` foreground masks** (`0.967–0.996` purity on 15/16 3DGS objects). Held-out 3DGS grounding **4× (`5.56% → 22.22%`)** and unseen ScanNet val color **4.3× (`9.38% → 40.62%`)** with zero 2D renders and zero external VLM APIs (`4.44 GB` peak VRAM).
 
 ---
 
 ## Visual Highlights
 
-| v3.0 Native 3DGS-LLM Training & Zero-API Benchmark | v2.1 RANSAC Floor Alignment (`room.ply`) |
+| v3.0 vs. v3.1 Controlled A/B Benchmark | v2.1 RANSAC Floor Alignment (`room.ply`) |
 | :---: | :---: |
-| ![v3.0 Training Curves and Benchmark](results/v3_training_and_benchmark.jpg) | ![RANSAC Horizon Alignment A/B](results/ransac_horizon_ab.jpg) |
+| ![v3.0 vs v3.1 A/B Comparison](results/v3_1_ab_comparison.jpg) | ![RANSAC Horizon Alignment A/B](results/ransac_horizon_ab.jpg) |
 
 | House Tour 3DGS Spatial Grounding (`presello_room`) | Orchard Apple Ripeness Grading (`appleA`) |
 | :---: | :---: |
@@ -77,6 +77,7 @@ Trained live on Colab Pro (`NVIDIA L4`, `22.0 GB` VRAM) over **70 scenes / 1,075
 | [video_to_3d_and_spatial_reasoning.md](video_to_3d_and_spatial_reasoning.md) | Comparison of video-to-3DGS pipelines vs. native video/3D spatial reasoning models |
 | [overnight_report.md](overnight_report.md) | Iteration 1 report (v1 → v2 active spatial reasoning agent) |
 | [iteration2_report.md](iteration2_report.md) | Iteration 2 report (v2.1 RANSAC alignment, BEV de-overlap, house tour, orchard ripeness) |
+| [iteration3_1_report.md](iteration3_1_report.md) | Iteration 3.1 report (controlled A/B: 2-token disentangled projector + tight FlashSplat masks vs. v3.0) |
 | [iteration3_report.md](iteration3_report.md) | Iteration 3 report (v3.0 native 3DGS-LLM live training, zero-API benchmark, and v3.1 roadmap) |
 
 ---

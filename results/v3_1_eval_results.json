@@ -1,0 +1,1255 @@
+{
+  "v3_0_base": {
+    "mode": "base",
+    "load_time_s": 9.8,
+    "peak_vram_gb": 4.13,
+    "safety_pre": {
+      "api_keys_cleared": true,
+      "forbidden_modules_loaded": [],
+      "openrouter_api_calls": 0,
+      "gemini_api_calls": 0,
+      "renders_2d_count": 0
+    },
+    "safety_post": {
+      "api_keys_cleared": true,
+      "forbidden_modules_loaded": [],
+      "openrouter_api_calls": 0,
+      "gemini_api_calls": 0,
+      "renders_2d_count": 0
+    },
+    "heldout_3dgs_metrics": {
+      "n_total": 80,
+      "grounding_n": 18,
+      "grounding_acc": 0.0556,
+      "grounding_strict_acc": 0.0556,
+      "grounding_fwd_acc": 0.0,
+      "grounding_rev_acc": 0.1429,
+      "distance_n": 22,
+      "distance_parse_rate": 0.0,
+      "distance_mae": null,
+      "distance_within_0_5_acc": 0.0,
+      "distance_within_1_0_acc": 0.0,
+      "nearest_n": 14,
+      "nearest_acc": 0.6429,
+      "perspective_n": 18,
+      "perspective_parse_rate": 0.0,
+      "perspective_exact_acc": 0.0,
+      "perspective_adj_acc": 0.0,
+      "perspective_bearing_mae_deg": null,
+      "color_n": 8,
+      "color_acc": 0.0,
+      "mean_latency_ms": 4395.5,
+      "median_latency_ms": 4396.8
+    },
+    "val_scannet_metrics": {
+      "n_total": 160,
+      "grounding_n": 32,
+      "grounding_acc": 0.0,
+      "grounding_strict_acc": 0.0,
+      "grounding_fwd_acc": 0.0,
+      "grounding_rev_acc": 0.0,
+      "distance_n": 32,
+      "distance_parse_rate": 0.0,
+      "distance_mae": null,
+      "distance_within_0_5_acc": 0.0,
+      "distance_within_1_0_acc": 0.0,
+      "nearest_n": 32,
+      "nearest_acc": 0.0938,
+      "perspective_n": 32,
+      "perspective_parse_rate": 0.0,
+      "perspective_exact_acc": 0.0,
+      "perspective_adj_acc": 0.0,
+      "perspective_bearing_mae_deg": null,
+      "color_n": 32,
+      "color_acc": 0.0,
+      "mean_latency_ms": 4416.7,
+      "median_latency_ms": 4418.8
+    },
+    "heldout_transcripts": [
+      {
+        "scene_id": "my_room",
+        "task": "distance",
+        "question": "What is the 3D Euclidean distance between [2] and [0]?",
+        "gt_answer": "Distance from [2] (computer monitor) to [0] (bed) is 0.98 units.",
+        "pred_answer": "To calculate the **3D Euclidean distance** between two points in space, we use the formula:\n\n$$\nd = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2 + (z_2 - z_",
+        "latency_ms": 4417.9,
+        "correct": false
+      },
+      {
+        "scene_id": "my_room",
+        "task": "color",
+        "question": "What is the dominant color of [3]?",
+        "gt_answer": "[3] (air conditioner) is gray.",
+        "pred_answer": "The text you provided is:  \n**[0] ghost [1] plays [2] go [3] brother**  \n\nIt seems like a list of words or phrases in brackets, possibly with some typos or non-standard formatting. The question is: **What is the",
+        "latency_ms": 4418.5,
+        "correct": false
+      },
+      {
+        "scene_id": "presello_room",
+        "task": "perspective",
+        "question": "If I stand at [3] facing [1], where is [2] relative to me?",
+        "gt_answer": "[2] (air conditioner) is directly to the right (3 o'clock, bearing +76.9 deg).",
+        "pred_answer": "Let's break this down step by step.\n\nYou're given a set of positions:\n\n- [0] = some position (let's call it Position 0)\n- [1] = some position (Position 1)\n- [2] = some position (Position 2",
+        "latency_ms": 4500.3,
+        "correct": false
+      },
+      {
+        "scene_id": "presello_room",
+        "task": "color",
+        "question": "What is the dominant color of [0]?",
+        "gt_answer": "[0] (sofa) is beige.",
+        "pred_answer": "The term \"[0]\" is not a standard color name or a color code in the traditional sense. However, if we interpret \"[0]\" as a placeholder or a code, it might be part of a specific context or system.\n\nIf \"[0]\" is referring to a color code",
+        "latency_ms": 4429.9,
+        "correct": false
+      },
+      {
+        "scene_id": "presello_room",
+        "task": "distance",
+        "question": "What is the 3D Euclidean distance between [1] and [3]?",
+        "gt_answer": "Distance from [1] (staircase) to [3] (chandelier) is 0.70 units.",
+        "pred_answer": "To calculate the **3D Euclidean distance** between two points in space, we use the formula:\n\n$$\nd = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2 + (z_2 - z_",
+        "latency_ms": 4379.9,
+        "correct": false
+      },
+      {
+        "scene_id": "my_room",
+        "task": "nearest",
+        "question": "Which is closer to [2]: [0] or [3]?",
+        "gt_answer": "[0] (bed) is closer to [2] at 0.98 units (vs 1.96).",
+        "pred_answer": "To determine which is closer to [2], we need to understand the sequence and the positions of the elements.\n\nThe sequence is:\n\n[0]  [1]  [2]  [3]\n\nSo, the positions are:\n\n- [0] is at position 0",
+        "latency_ms": 4387.1,
+        "correct": true
+      },
+      {
+        "scene_id": "my_room",
+        "task": "grounding",
+        "question": "What object is [0] and where is it located?",
+        "gt_answer": "[0] is a bed at (0.11, 0.41, 1.35).",
+        "pred_answer": "The string you provided, \"[0] [1] [2] [3]\", appears to be a sequence of numbers or placeholders, possibly representing indices or positions in a list or array. However, the specific meaning of \"[0]\" and its location depends on the context in which",
+        "latency_ms": 4396.8,
+        "correct": false
+      },
+      {
+        "scene_id": "presello_room",
+        "task": "grounding",
+        "question": "Which object ID corresponds to the air conditioner?",
+        "gt_answer": "The air conditioner is [2] at (-0.13, -0.48, 0.17).",
+        "pred_answer": "To determine which object ID corresponds to the air conditioner, we need more context or information about the objects and their IDs. The IDs provided in the question are:\n\n- [0] - \"J\"\n- [1] - \"s\"\n- [2] - \"B\"",
+        "latency_ms": 4385.3,
+        "correct": false
+      },
+      {
+        "scene_id": "presello_room",
+        "task": "nearest",
+        "question": "Which is closer to [2]: [0] or [1]?",
+        "gt_answer": "[0] (sofa) is closer to [2] at 0.47 units (vs 0.85).",
+        "pred_answer": "To determine which is closer to [2], we need to understand the context of the numbers and symbols provided.\n\nThe sequence given is:\n\n[0]  \n[1]  \n[2]  \n[3]  \n[4]  \n[5]  \n[6]  \n[",
+        "latency_ms": 4361.7,
+        "correct": true
+      },
+      {
+        "scene_id": "my_room",
+        "task": "perspective",
+        "question": "If I stand at [1] facing [2], where is [3] relative to me?",
+        "gt_answer": "[3] (air conditioner) is directly to the left (9 o'clock, bearing -96.4 deg).",
+        "pred_answer": "Let's break this down step by step.\n\nYou are at **[1]**, which is **\"start\"**.\n\nYou are facing **[2]**, which is **\"player\"**.\n\nNow, the question is: **Where is [3] (\"goal\")",
+        "latency_ms": 4464.7,
+        "correct": false
+      }
+    ],
+    "appleB_gt": {
+      "n_clusters": 6,
+      "ripeness": [
+        "ripe",
+        "ripe",
+        "ripe",
+        "ripe",
+        "ripe",
+        "ripe"
+      ],
+      "redness": [
+        0.628,
+        0.567,
+        0.572,
+        0.681,
+        0.652,
+        0.488
+      ],
+      "num_pts": [
+        2059,
+        949,
+        346,
+        139,
+        103,
+        91
+      ]
+    },
+    "appleB_transcripts": [
+      {
+        "question": "Summarize the apple ripeness counts and identify the ripest apple ID.",
+        "pred_answer": "It seems there is a mix of characters and possibly some non-English or non-standard text in the input: `[0]make [1]te [2]se [3]r [4]s [5]e`. This",
+        "latency_ms": 3804.6
+      },
+      {
+        "question": "Is apple [0] ripe, turning, or unripe?",
+        "pred_answer": "The phrase \"apple [0] ripe, turning, or unripe?\" seems to be a bit unclear or possibly a mix of different elements. Let me try to interpret it.\n\nIf you're asking whether an apple is ripe, turning,",
+        "latency_ms": 3810.9
+      },
+      {
+        "question": "Is apple [5] ripe, turning, or unripe?",
+        "pred_answer": "The sequence you provided is: [0]make [1]test [2]see [3]sense [4]soul [5]stone.\n\nIt seems like you're referring to a list of words, and the question is",
+        "latency_ms": 3850.8
+      }
+    ]
+  },
+  "v3_0_trained": {
+    "mode": "trained",
+    "load_time_s": 12.1,
+    "peak_vram_gb": 4.44,
+    "safety_pre": {
+      "api_keys_cleared": true,
+      "forbidden_modules_loaded": [],
+      "openrouter_api_calls": 0,
+      "gemini_api_calls": 0,
+      "renders_2d_count": 0
+    },
+    "safety_post": {
+      "api_keys_cleared": true,
+      "forbidden_modules_loaded": [],
+      "openrouter_api_calls": 0,
+      "gemini_api_calls": 0,
+      "renders_2d_count": 0
+    },
+    "heldout_3dgs_metrics": {
+      "n_total": 80,
+      "grounding_n": 18,
+      "grounding_acc": 0.0556,
+      "grounding_strict_acc": 0.0556,
+      "grounding_fwd_acc": 0.0,
+      "grounding_rev_acc": 0.1429,
+      "distance_n": 22,
+      "distance_parse_rate": 1.0,
+      "distance_mae": 0.4815,
+      "distance_within_0_5_acc": 0.6364,
+      "distance_within_1_0_acc": 0.6818,
+      "nearest_n": 14,
+      "nearest_acc": 0.5714,
+      "perspective_n": 18,
+      "perspective_parse_rate": 1.0,
+      "perspective_exact_acc": 0.3333,
+      "perspective_adj_acc": 0.6111,
+      "perspective_bearing_mae_deg": 57.73,
+      "color_n": 8,
+      "color_acc": 0.375,
+      "mean_latency_ms": 3631.4,
+      "median_latency_ms": 3873.0
+    },
+    "val_scannet_metrics": {
+      "n_total": 160,
+      "grounding_n": 32,
+      "grounding_acc": 0.1562,
+      "grounding_strict_acc": 0.1562,
+      "grounding_fwd_acc": 0.1,
+      "grounding_rev_acc": 0.25,
+      "distance_n": 32,
+      "distance_parse_rate": 1.0,
+      "distance_mae": 1.0277,
+      "distance_within_0_5_acc": 0.3438,
+      "distance_within_1_0_acc": 0.5938,
+      "nearest_n": 32,
+      "nearest_acc": 0.3438,
+      "perspective_n": 32,
+      "perspective_parse_rate": 1.0,
+      "perspective_exact_acc": 0.25,
+      "perspective_adj_acc": 0.5312,
+      "perspective_bearing_mae_deg": 66.84,
+      "color_n": 32,
+      "color_acc": 0.0938,
+      "mean_latency_ms": 3469.2,
+      "median_latency_ms": 3832.6
+    },
+    "heldout_transcripts": [
+      {
+        "scene_id": "my_room",
+        "task": "distance",
+        "question": "What is the 3D Euclidean distance between [2] and [0]?",
+        "gt_answer": "Distance from [2] (computer monitor) to [0] (bed) is 0.98 units.",
+        "pred_answer": "Distance from [2] (couch) to [0] (couch) is 1.98 units.",
+        "latency_ms": 3934.1,
+        "correct": false
+      },
+      {
+        "scene_id": "my_room",
+        "task": "color",
+        "question": "What is the dominant color of [3]?",
+        "gt_answer": "[3] (air conditioner) is gray.",
+        "pred_answer": "[3] (couch) is gray.",
+        "latency_ms": 1672.2,
+        "correct": true
+      },
+      {
+        "scene_id": "presello_room",
+        "task": "perspective",
+        "question": "If I stand at [3] facing [1], where is [2] relative to me?",
+        "gt_answer": "[2] (air conditioner) is directly to the right (3 o'clock, bearing +76.9 deg).",
+        "pred_answer": "[2] (box) is front-right (1 o'clock, bearing +30.7 deg).",
+        "latency_ms": 3421.8,
+        "correct": false
+      },
+      {
+        "scene_id": "presello_room",
+        "task": "color",
+        "question": "What is the dominant color of [0]?",
+        "gt_answer": "[0] (sofa) is beige.",
+        "pred_answer": "[0] (box) is green.",
+        "latency_ms": 1505.4,
+        "correct": false
+      },
+      {
+        "scene_id": "presello_room",
+        "task": "distance",
+        "question": "What is the 3D Euclidean distance between [1] and [3]?",
+        "gt_answer": "Distance from [1] (staircase) to [3] (chandelier) is 0.70 units.",
+        "pred_answer": "Distance from [1] (box) to [3] (box) is 0.59 units.",
+        "latency_ms": 3613.1,
+        "correct": true
+      },
+      {
+        "scene_id": "my_room",
+        "task": "nearest",
+        "question": "Which is closer to [2]: [0] or [3]?",
+        "gt_answer": "[0] (bed) is closer to [2] at 0.98 units (vs 1.96).",
+        "pred_answer": "[0] (couch) is closer to [2] at 1.98 units (vs 2.04).",
+        "latency_ms": 4346.7,
+        "correct": true
+      },
+      {
+        "scene_id": "my_room",
+        "task": "grounding",
+        "question": "What object is [0] and where is it located?",
+        "gt_answer": "[0] is a bed at (0.11, 0.41, 1.35).",
+        "pred_answer": "[0] is a couch at (-0.44, 0.44, 0.46).",
+        "latency_ms": 3936.6,
+        "correct": false
+      },
+      {
+        "scene_id": "presello_room",
+        "task": "grounding",
+        "question": "Which object ID corresponds to the air conditioner?",
+        "gt_answer": "The air conditioner is [2] at (-0.13, -0.48, 0.17).",
+        "pred_answer": "The air conditioner is [0] at (-0.47, -0.96, 0.31).",
+        "latency_ms": 4032.3,
+        "correct": false
+      },
+      {
+        "scene_id": "presello_room",
+        "task": "nearest",
+        "question": "Which is closer to [2]: [0] or [1]?",
+        "gt_answer": "[0] (sofa) is closer to [2] at 0.47 units (vs 0.85).",
+        "pred_answer": "[0] (box) is closer to [2] at 0.59 units (vs 0.67).",
+        "latency_ms": 4170.6,
+        "correct": true
+      },
+      {
+        "scene_id": "my_room",
+        "task": "perspective",
+        "question": "If I stand at [1] facing [2], where is [3] relative to me?",
+        "gt_answer": "[3] (air conditioner) is directly to the left (9 o'clock, bearing -96.4 deg).",
+        "pred_answer": "[3] (couch) is front-right (1 o'clock, bearing +23.3 deg).",
+        "latency_ms": 3581.7,
+        "correct": false
+      }
+    ],
+    "appleB_gt": {
+      "n_clusters": 6,
+      "ripeness": [
+        "ripe",
+        "ripe",
+        "ripe",
+        "ripe",
+        "ripe",
+        "ripe"
+      ],
+      "redness": [
+        0.628,
+        0.567,
+        0.572,
+        0.681,
+        0.652,
+        0.488
+      ],
+      "num_pts": [
+        2059,
+        949,
+        346,
+        139,
+        103,
+        91
+      ]
+    },
+    "appleB_transcripts": [
+      {
+        "question": "Summarize the apple ripeness counts and identify the ripest apple ID.",
+        "pred_answer": "Total 6: 2 ripe, 2 turning, 2 unripe. Ripest is [2] (redness +0.56).",
+        "latency_ms": 5196.0
+      },
+      {
+        "question": "Is apple [0] ripe, turning, or unripe?",
+        "pred_answer": "Apple [0] is turning (redness index +0.08).",
+        "latency_ms": 2633.9
+      },
+      {
+        "question": "Is apple [5] ripe, turning, or unripe?",
+        "pred_answer": "Apple [5] is turning (redness index +0.08).",
+        "latency_ms": 2611.8
+      }
+    ]
+  },
+  "v3_1_trained": {
+    "version": "v3.1",
+    "load_time_s": 12.2,
+    "peak_vram_gb": 4.44,
+    "safety_pre": {
+      "api_keys_cleared": true,
+      "forbidden_modules_loaded": [],
+      "openrouter_api_calls": 0,
+      "gemini_api_calls": 0,
+      "renders_2d_count": 0
+    },
+    "safety_post": {
+      "api_keys_cleared": true,
+      "forbidden_modules_loaded": [],
+      "openrouter_api_calls": 0,
+      "gemini_api_calls": 0,
+      "renders_2d_count": 0
+    },
+    "heldout_3dgs_metrics": {
+      "n_total": 80,
+      "grounding_n": 18,
+      "grounding_acc": 0.2222,
+      "grounding_strict_acc": 0.1667,
+      "grounding_fwd_acc": 0.0909,
+      "grounding_rev_acc": 0.4286,
+      "distance_n": 22,
+      "distance_parse_rate": 1.0,
+      "distance_mae": 1.2577,
+      "distance_within_0_5_acc": 0.3182,
+      "distance_within_1_0_acc": 0.3182,
+      "nearest_n": 14,
+      "nearest_acc": 0.1429,
+      "perspective_n": 18,
+      "perspective_parse_rate": 1.0,
+      "perspective_exact_acc": 0.1667,
+      "perspective_adj_acc": 0.5556,
+      "perspective_bearing_mae_deg": 62.98,
+      "color_n": 8,
+      "color_acc": 0.0,
+      "mean_latency_ms": 3751.2,
+      "median_latency_ms": 3978.0
+    },
+    "val_scannet_metrics": {
+      "n_total": 160,
+      "grounding_n": 32,
+      "grounding_acc": 0.1562,
+      "grounding_strict_acc": 0.1562,
+      "grounding_fwd_acc": 0.15,
+      "grounding_rev_acc": 0.1667,
+      "distance_n": 32,
+      "distance_parse_rate": 1.0,
+      "distance_mae": 0.9382,
+      "distance_within_0_5_acc": 0.3438,
+      "distance_within_1_0_acc": 0.625,
+      "nearest_n": 32,
+      "nearest_acc": 0.4375,
+      "perspective_n": 32,
+      "perspective_parse_rate": 1.0,
+      "perspective_exact_acc": 0.1875,
+      "perspective_adj_acc": 0.5,
+      "perspective_bearing_mae_deg": 69.22,
+      "color_n": 32,
+      "color_acc": 0.4062,
+      "mean_latency_ms": 3570.6,
+      "median_latency_ms": 3981.8
+    },
+    "heldout_transcripts": [
+      {
+        "scene_id": "my_room",
+        "task": "distance",
+        "question": "What is the 3D Euclidean distance between [2] and [0]?",
+        "gt_answer": "Distance from [2] (computer monitor) to [0] (bed) is 1.00 units.",
+        "pred_answer": "Distance from [2] (potted plant) to [0] (couch) is 2.34 units.",
+        "latency_ms": 4249.9,
+        "correct": false
+      },
+      {
+        "scene_id": "my_room",
+        "task": "color",
+        "question": "What is the dominant color of [3]?",
+        "gt_answer": "[3] (air conditioner) is gray.",
+        "pred_answer": "[3] (chair) is black.",
+        "latency_ms": 1573.8,
+        "correct": false
+      },
+      {
+        "scene_id": "presello_room",
+        "task": "perspective",
+        "question": "If I stand at [3] facing [1], where is [2] relative to me?",
+        "gt_answer": "[2] (air conditioner) is directly to the right (3 o'clock, bearing +86.2 deg).",
+        "pred_answer": "[2] (swiffer) is directly in front (12 o'clock, bearing -10.4 deg).",
+        "latency_ms": 4043.5,
+        "correct": false
+      },
+      {
+        "scene_id": "presello_room",
+        "task": "color",
+        "question": "What is the dominant color of [0]?",
+        "gt_answer": "[0] (sofa) is beige.",
+        "pred_answer": "[0] (stairs) is brown.",
+        "latency_ms": 1583.2,
+        "correct": false
+      },
+      {
+        "scene_id": "presello_room",
+        "task": "distance",
+        "question": "What is the 3D Euclidean distance between [1] and [3]?",
+        "gt_answer": "Distance from [1] (staircase) to [3] (chandelier) is 0.80 units.",
+        "pred_answer": "Distance from [1] (tree) to [3] (window) is 1.98 units.",
+        "latency_ms": 3704.0,
+        "correct": false
+      },
+      {
+        "scene_id": "my_room",
+        "task": "nearest",
+        "question": "Which is closer to [2]: [0] or [3]?",
+        "gt_answer": "[0] (bed) is closer to [2] at 1.00 units (vs 1.98).",
+        "pred_answer": "[3] (potted plant) is closer to [2] at 2.34 units (vs 3.02).",
+        "latency_ms": 4610.3,
+        "correct": false
+      },
+      {
+        "scene_id": "my_room",
+        "task": "grounding",
+        "question": "What object is [0] and where is it located?",
+        "gt_answer": "[0] is a bed at (0.13, 0.41, 1.33).",
+        "pred_answer": "[0] is a couch at (-0.27, -1.21, 0.47).",
+        "latency_ms": 4071.5,
+        "correct": false
+      },
+      {
+        "scene_id": "presello_room",
+        "task": "grounding",
+        "question": "Which object ID corresponds to the air conditioner?",
+        "gt_answer": "The air conditioner is [2] at (-0.16, -0.42, 0.18).",
+        "pred_answer": "The air conditioner is [1] at (-0.72, 1.02, 1.47).",
+        "latency_ms": 4227.5,
+        "correct": false
+      },
+      {
+        "scene_id": "presello_room",
+        "task": "nearest",
+        "question": "Which is closer to [2]: [0] or [1]?",
+        "gt_answer": "[0] (sofa) is closer to [2] at 0.50 units (vs 0.94).",
+        "pred_answer": "[1] (tree) is closer to [2] at 1.71 units (vs 2.02).",
+        "latency_ms": 4216.9,
+        "correct": false
+      },
+      {
+        "scene_id": "my_room",
+        "task": "perspective",
+        "question": "If I stand at [1] facing [2], where is [3] relative to me?",
+        "gt_answer": "[3] (air conditioner) is directly to the left (9 o'clock, bearing -102.8 deg).",
+        "pred_answer": "[3] (chair) is directly in front (12 o'clock, bearing -1.5 deg).",
+        "latency_ms": 3671.2,
+        "correct": false
+      }
+    ],
+    "appleB_gt": {
+      "n_clusters": 6,
+      "ripeness": [
+        "ripe",
+        "ripe",
+        "ripe",
+        "ripe",
+        "ripe",
+        "ripe"
+      ],
+      "redness": [
+        0.628,
+        0.567,
+        0.572,
+        0.681,
+        0.652,
+        0.488
+      ],
+      "num_pts": [
+        2059,
+        949,
+        346,
+        139,
+        103,
+        91
+      ]
+    },
+    "appleB_transcripts": [
+      {
+        "question": "Summarize the apple ripeness counts and identify the ripest apple ID.",
+        "pred_answer": "Total 5: 0 ripe, 3 turning, 2 unripe. Ripest is [0] (redness +0.12).",
+        "latency_ms": 5195.8
+      },
+      {
+        "question": "Is apple [0] ripe, turning, or unripe?",
+        "pred_answer": "Apple [0] is ripe (redness index +0.52).",
+        "latency_ms": 2635.4
+      },
+      {
+        "question": "Is apple [5] ripe, turning, or unripe?",
+        "pred_answer": "Apple [5] is unripe (redness index -0.40).",
+        "latency_ms": 2781.7
+      }
+    ]
+  },
+  "v3_0_stage1_summary": {
+    "stage": 1,
+    "model_id": "Qwen/Qwen3-4B",
+    "d_in": 1180,
+    "d_hidden": 2560,
+    "d_llm": 2560,
+    "lora_r": 0,
+    "lora_alpha": 0,
+    "trainable_projector_params": 12602681,
+    "trainable_lora_params": 0,
+    "total_opt_steps": 235,
+    "train_samples": 7500,
+    "total_time_s": 787.5,
+    "peak_vram_gb": 5.73
+  },
+  "v3_0_stage2_summary": {
+    "stage": 2,
+    "model_id": "Qwen/Qwen3-4B",
+    "d_in": 1180,
+    "d_hidden": 2560,
+    "d_llm": 2560,
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "trainable_projector_params": 12602681,
+    "trainable_lora_params": 66060288,
+    "total_opt_steps": 829,
+    "train_samples": 26500,
+    "total_time_s": 4944.2,
+    "peak_vram_gb": 6.55
+  },
+  "v3_1_stage1_summary": {
+    "version": "v3.1",
+    "projector_type": "disentangled_2tok",
+    "d_sem_in": 1030,
+    "d_pos_in": 150,
+    "d_hidden": 2560,
+    "d_llm": 2560,
+    "stage": 1,
+    "model_id": "Qwen/Qwen3-4B",
+    "lora_r": 0,
+    "lora_alpha": 0,
+    "trainable_sem_proj_params": 11834381,
+    "trainable_pos_proj_params": 7327021,
+    "trainable_projector_params": 19161402,
+    "trainable_lora_params": 0,
+    "total_opt_steps": 235,
+    "train_samples": 7500,
+    "total_time_s": 894.9,
+    "peak_vram_gb": 6.15
+  },
+  "v3_1_stage2_summary": {
+    "version": "v3.1",
+    "projector_type": "disentangled_2tok",
+    "d_sem_in": 1030,
+    "d_pos_in": 150,
+    "d_hidden": 2560,
+    "d_llm": 2560,
+    "stage": 2,
+    "model_id": "Qwen/Qwen3-4B",
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "trainable_sem_proj_params": 11834381,
+    "trainable_pos_proj_params": 7327021,
+    "trainable_projector_params": 19161402,
+    "trainable_lora_params": 66060288,
+    "total_opt_steps": 829,
+    "train_samples": 26500,
+    "total_time_s": 5665.3,
+    "peak_vram_gb": 6.96
+  },
+  "v3_1_stage1_loss_log": [
+    {
+      "step": 1,
+      "loss": 5.0365,
+      "elapsed_s": 5.9
+    },
+    {
+      "step": 25,
+      "loss": 2.9989,
+      "elapsed_s": 97.9
+    },
+    {
+      "step": 50,
+      "loss": 1.4326,
+      "elapsed_s": 191.7
+    },
+    {
+      "step": 75,
+      "loss": 1.0181,
+      "elapsed_s": 287.4
+    },
+    {
+      "step": 100,
+      "loss": 0.9176,
+      "elapsed_s": 385.4
+    },
+    {
+      "step": 125,
+      "loss": 0.8477,
+      "elapsed_s": 478.8
+    },
+    {
+      "step": 150,
+      "loss": 0.8062,
+      "elapsed_s": 572.8
+    },
+    {
+      "step": 175,
+      "loss": 0.767,
+      "elapsed_s": 668.4
+    },
+    {
+      "step": 200,
+      "loss": 0.7403,
+      "elapsed_s": 762.8
+    },
+    {
+      "step": 225,
+      "loss": 0.7326,
+      "elapsed_s": 859.4
+    },
+    {
+      "step": 235,
+      "loss": 0.7341,
+      "elapsed_s": 894.9
+    }
+  ],
+  "v3_1_stage2_loss_log": [
+    {
+      "step": 1,
+      "loss": 2.5471,
+      "elapsed_s": 8.8
+    },
+    {
+      "step": 25,
+      "loss": 1.3631,
+      "elapsed_s": 173.3
+    },
+    {
+      "step": 50,
+      "loss": 0.6378,
+      "elapsed_s": 343.6
+    },
+    {
+      "step": 75,
+      "loss": 0.586,
+      "elapsed_s": 514.1
+    },
+    {
+      "step": 100,
+      "loss": 0.5884,
+      "elapsed_s": 684.0
+    },
+    {
+      "step": 125,
+      "loss": 0.5699,
+      "elapsed_s": 854.1
+    },
+    {
+      "step": 150,
+      "loss": 0.5666,
+      "elapsed_s": 1024.7
+    },
+    {
+      "step": 175,
+      "loss": 0.5507,
+      "elapsed_s": 1195.0
+    },
+    {
+      "step": 200,
+      "loss": 0.5389,
+      "elapsed_s": 1366.5
+    },
+    {
+      "step": 225,
+      "loss": 0.5305,
+      "elapsed_s": 1536.9
+    },
+    {
+      "step": 250,
+      "loss": 0.4929,
+      "elapsed_s": 1706.5
+    },
+    {
+      "step": 275,
+      "loss": 0.4906,
+      "elapsed_s": 1883.9
+    },
+    {
+      "step": 300,
+      "loss": 0.4755,
+      "elapsed_s": 2054.0
+    },
+    {
+      "step": 325,
+      "loss": 0.4633,
+      "elapsed_s": 2223.8
+    },
+    {
+      "step": 350,
+      "loss": 0.4155,
+      "elapsed_s": 2394.4
+    },
+    {
+      "step": 375,
+      "loss": 0.4222,
+      "elapsed_s": 2564.6
+    },
+    {
+      "step": 400,
+      "loss": 0.4124,
+      "elapsed_s": 2733.9
+    },
+    {
+      "step": 425,
+      "loss": 0.3997,
+      "elapsed_s": 2905.5
+    },
+    {
+      "step": 450,
+      "loss": 0.3709,
+      "elapsed_s": 3076.6
+    },
+    {
+      "step": 475,
+      "loss": 0.3795,
+      "elapsed_s": 3247.3
+    },
+    {
+      "step": 500,
+      "loss": 0.3638,
+      "elapsed_s": 3418.0
+    },
+    {
+      "step": 525,
+      "loss": 0.3486,
+      "elapsed_s": 3597.3
+    },
+    {
+      "step": 550,
+      "loss": 0.357,
+      "elapsed_s": 3767.3
+    },
+    {
+      "step": 575,
+      "loss": 0.3491,
+      "elapsed_s": 3937.8
+    },
+    {
+      "step": 600,
+      "loss": 0.3501,
+      "elapsed_s": 4109.6
+    },
+    {
+      "step": 625,
+      "loss": 0.3506,
+      "elapsed_s": 4279.9
+    },
+    {
+      "step": 650,
+      "loss": 0.3286,
+      "elapsed_s": 4450.9
+    },
+    {
+      "step": 675,
+      "loss": 0.3452,
+      "elapsed_s": 4620.8
+    },
+    {
+      "step": 700,
+      "loss": 0.3306,
+      "elapsed_s": 4790.7
+    },
+    {
+      "step": 725,
+      "loss": 0.3372,
+      "elapsed_s": 4960.3
+    },
+    {
+      "step": 750,
+      "loss": 0.3242,
+      "elapsed_s": 5130.8
+    },
+    {
+      "step": 775,
+      "loss": 0.3268,
+      "elapsed_s": 5302.4
+    },
+    {
+      "step": 800,
+      "loss": 0.3303,
+      "elapsed_s": 5472.8
+    },
+    {
+      "step": 825,
+      "loss": 0.3309,
+      "elapsed_s": 5643.9
+    },
+    {
+      "step": 829,
+      "loss": 0.2848,
+      "elapsed_s": 5665.3
+    }
+  ],
+  "v3_1_dataset_stats": {
+    "version": "v3.1",
+    "total_scenes": 70,
+    "train_scenes": 63,
+    "val_scannet_scenes": 5,
+    "heldout_3dgs_scenes": [
+      "presello_room",
+      "my_room"
+    ],
+    "total_objects": 1075,
+    "stage1_pairs": 7500,
+    "stage1_tasks": {
+      "color": 1751,
+      "coord": 1936,
+      "reverse": 1863,
+      "grounding": 1950
+    },
+    "stage2_pairs": 26500,
+    "stage2_tasks": {
+      "grounding": 5154,
+      "nearest": 5055,
+      "distance": 6141,
+      "perspective": 6547,
+      "color": 2327,
+      "ripeness": 1276
+    },
+    "val_pairs": 400,
+    "test_heldout_pairs": 80,
+    "zero_leakage_verified": true,
+    "val_exact_match_v3_0": true,
+    "test_q_exact_match_v3_0": true,
+    "sphere_vs_flashsplat_shift": [
+      {
+        "scene_id": "room_3dgs",
+        "label": "sofa",
+        "uni3d_cos_sphere_vs_fs": 0.384,
+        "centroid_shift": 0.1179
+      },
+      {
+        "scene_id": "room_3dgs",
+        "label": "piano",
+        "uni3d_cos_sphere_vs_fs": 0.6596,
+        "centroid_shift": 0.3346
+      },
+      {
+        "scene_id": "room_3dgs",
+        "label": "armchair",
+        "uni3d_cos_sphere_vs_fs": 0.5741,
+        "centroid_shift": 0.332
+      },
+      {
+        "scene_id": "room_3dgs",
+        "label": "ottoman",
+        "uni3d_cos_sphere_vs_fs": 0.7953,
+        "centroid_shift": 0.0611
+      },
+      {
+        "scene_id": "room_3dgs",
+        "label": "side table",
+        "uni3d_cos_sphere_vs_fs": 0.412,
+        "centroid_shift": 0.3162
+      },
+      {
+        "scene_id": "room_3dgs",
+        "label": "television",
+        "uni3d_cos_sphere_vs_fs": 0.5109,
+        "centroid_shift": 0.0753
+      },
+      {
+        "scene_id": "room_3dgs",
+        "label": "potted plant",
+        "uni3d_cos_sphere_vs_fs": 0.8483,
+        "centroid_shift": 0.2418
+      },
+      {
+        "scene_id": "room_3dgs",
+        "label": "slippers",
+        "uni3d_cos_sphere_vs_fs": 0.2149,
+        "centroid_shift": 0.1145
+      },
+      {
+        "scene_id": "presello_room",
+        "label": "sofa",
+        "uni3d_cos_sphere_vs_fs": 0.5648,
+        "centroid_shift": 0.0702
+      },
+      {
+        "scene_id": "presello_room",
+        "label": "staircase",
+        "uni3d_cos_sphere_vs_fs": 0.8307,
+        "centroid_shift": 0.1037
+      },
+      {
+        "scene_id": "presello_room",
+        "label": "air conditioner",
+        "uni3d_cos_sphere_vs_fs": 0.5252,
+        "centroid_shift": 0.0686
+      },
+      {
+        "scene_id": "presello_room",
+        "label": "chandelier",
+        "uni3d_cos_sphere_vs_fs": 0.8043,
+        "centroid_shift": 0.0633
+      },
+      {
+        "scene_id": "my_room",
+        "label": "bed",
+        "uni3d_cos_sphere_vs_fs": 0.7002,
+        "centroid_shift": 0.0242
+      },
+      {
+        "scene_id": "my_room",
+        "label": "office chair",
+        "uni3d_cos_sphere_vs_fs": 0.5093,
+        "centroid_shift": 0.1865
+      },
+      {
+        "scene_id": "my_room",
+        "label": "computer monitor",
+        "uni3d_cos_sphere_vs_fs": 0.7034,
+        "centroid_shift": 0.0414
+      },
+      {
+        "scene_id": "my_room",
+        "label": "air conditioner",
+        "uni3d_cos_sphere_vs_fs": 0.7125,
+        "centroid_shift": 0.0132
+      }
+    ]
+  },
+  "mask_audit": [
+    {
+      "scene_id": "room_3dgs",
+      "label": "sofa",
+      "sphere_n_pts": 29844,
+      "num_pts": 2243,
+      "mean_purity": 0.9853,
+      "min_purity": 0.9201,
+      "n_views_used": 5,
+      "floor_bleed_sphere_pct": 1.5,
+      "floor_bleed_fs_pct": 0.0,
+      "vol_ratio_fs_vs_sphere": 0.129,
+      "floor_obj": false
+    },
+    {
+      "scene_id": "room_3dgs",
+      "label": "piano",
+      "sphere_n_pts": 3778,
+      "num_pts": 821,
+      "mean_purity": 0.9942,
+      "min_purity": 0.921,
+      "n_views_used": 5,
+      "floor_bleed_sphere_pct": 0.0,
+      "floor_bleed_fs_pct": 0.0,
+      "vol_ratio_fs_vs_sphere": 0.218,
+      "floor_obj": false
+    },
+    {
+      "scene_id": "room_3dgs",
+      "label": "armchair",
+      "sphere_n_pts": 6020,
+      "num_pts": 1763,
+      "mean_purity": 0.993,
+      "min_purity": 0.9201,
+      "n_views_used": 5,
+      "floor_bleed_sphere_pct": 0.5,
+      "floor_bleed_fs_pct": 1.9,
+      "vol_ratio_fs_vs_sphere": 0.605,
+      "floor_obj": false
+    },
+    {
+      "scene_id": "room_3dgs",
+      "label": "ottoman",
+      "sphere_n_pts": 1797,
+      "num_pts": 1309,
+      "mean_purity": 0.9936,
+      "min_purity": 0.9205,
+      "n_views_used": 4,
+      "floor_bleed_sphere_pct": 0.0,
+      "floor_bleed_fs_pct": 0.0,
+      "vol_ratio_fs_vs_sphere": 1.003,
+      "floor_obj": false
+    },
+    {
+      "scene_id": "room_3dgs",
+      "label": "side table",
+      "sphere_n_pts": 931,
+      "num_pts": 114,
+      "mean_purity": 0.9674,
+      "min_purity": 0.9201,
+      "n_views_used": 5,
+      "floor_bleed_sphere_pct": 0.0,
+      "floor_bleed_fs_pct": 0.0,
+      "vol_ratio_fs_vs_sphere": 2.636,
+      "floor_obj": false
+    },
+    {
+      "scene_id": "room_3dgs",
+      "label": "television",
+      "sphere_n_pts": 417,
+      "num_pts": 597,
+      "mean_purity": 0.9907,
+      "min_purity": 0.9213,
+      "n_views_used": 2,
+      "floor_bleed_sphere_pct": 0.0,
+      "floor_bleed_fs_pct": 0.0,
+      "vol_ratio_fs_vs_sphere": 0.831,
+      "floor_obj": false
+    },
+    {
+      "scene_id": "room_3dgs",
+      "label": "potted plant",
+      "sphere_n_pts": 6964,
+      "num_pts": 3917,
+      "mean_purity": 0.9913,
+      "min_purity": 0.9201,
+      "n_views_used": 2,
+      "floor_bleed_sphere_pct": 0.0,
+      "floor_bleed_fs_pct": 0.0,
+      "vol_ratio_fs_vs_sphere": 1.158,
+      "floor_obj": false
+    },
+    {
+      "scene_id": "room_3dgs",
+      "label": "slippers",
+      "sphere_n_pts": 3765,
+      "num_pts": 105,
+      "mean_purity": 0.8822,
+      "min_purity": 0.8008,
+      "n_views_used": 3,
+      "floor_bleed_sphere_pct": 63.8,
+      "floor_bleed_fs_pct": 81.0,
+      "vol_ratio_fs_vs_sphere": 0.073,
+      "floor_obj": true
+    },
+    {
+      "scene_id": "presello_room",
+      "label": "sofa",
+      "sphere_n_pts": 14617,
+      "num_pts": 7138,
+      "mean_purity": 0.996,
+      "min_purity": 0.9201,
+      "n_views_used": 5,
+      "floor_bleed_sphere_pct": 38.3,
+      "floor_bleed_fs_pct": 15.9,
+      "vol_ratio_fs_vs_sphere": 0.396,
+      "floor_obj": false
+    },
+    {
+      "scene_id": "presello_room",
+      "label": "staircase",
+      "sphere_n_pts": 3180,
+      "num_pts": 3332,
+      "mean_purity": 0.9924,
+      "min_purity": 0.9206,
+      "n_views_used": 5,
+      "floor_bleed_sphere_pct": 3.6,
+      "floor_bleed_fs_pct": 0.5,
+      "vol_ratio_fs_vs_sphere": 1.592,
+      "floor_obj": false
+    },
+    {
+      "scene_id": "presello_room",
+      "label": "air conditioner",
+      "sphere_n_pts": 10642,
+      "num_pts": 4719,
+      "mean_purity": 0.9939,
+      "min_purity": 0.9201,
+      "n_views_used": 5,
+      "floor_bleed_sphere_pct": 7.6,
+      "floor_bleed_fs_pct": 0.5,
+      "vol_ratio_fs_vs_sphere": 0.414,
+      "floor_obj": false
+    },
+    {
+      "scene_id": "presello_room",
+      "label": "chandelier",
+      "sphere_n_pts": 4369,
+      "num_pts": 2888,
+      "mean_purity": 0.9957,
+      "min_purity": 0.9202,
+      "n_views_used": 5,
+      "floor_bleed_sphere_pct": 0.0,
+      "floor_bleed_fs_pct": 0.0,
+      "vol_ratio_fs_vs_sphere": 0.586,
+      "floor_obj": false
+    },
+    {
+      "scene_id": "my_room",
+      "label": "bed",
+      "sphere_n_pts": 10438,
+      "num_pts": 3574,
+      "mean_purity": 0.995,
+      "min_purity": 0.9202,
+      "n_views_used": 4,
+      "floor_bleed_sphere_pct": 0.0,
+      "floor_bleed_fs_pct": 0.0,
+      "vol_ratio_fs_vs_sphere": 0.51,
+      "floor_obj": false
+    },
+    {
+      "scene_id": "my_room",
+      "label": "office chair",
+      "sphere_n_pts": 6858,
+      "num_pts": 898,
+      "mean_purity": 0.9736,
+      "min_purity": 0.9204,
+      "n_views_used": 5,
+      "floor_bleed_sphere_pct": 0.0,
+      "floor_bleed_fs_pct": 0.0,
+      "vol_ratio_fs_vs_sphere": 0.196,
+      "floor_obj": false
+    },
+    {
+      "scene_id": "my_room",
+      "label": "computer monitor",
+      "sphere_n_pts": 2683,
+      "num_pts": 1159,
+      "mean_purity": 0.9956,
+      "min_purity": 0.9213,
+      "n_views_used": 4,
+      "floor_bleed_sphere_pct": 0.0,
+      "floor_bleed_fs_pct": 0.0,
+      "vol_ratio_fs_vs_sphere": 0.177,
+      "floor_obj": false
+    },
+    {
+      "scene_id": "my_room",
+      "label": "air conditioner",
+      "sphere_n_pts": 5322,
+      "num_pts": 1535,
+      "mean_purity": 0.9917,
+      "min_purity": 0.9201,
+      "n_views_used": 3,
+      "floor_bleed_sphere_pct": 12.5,
+      "floor_bleed_fs_pct": 13.4,
+      "vol_ratio_fs_vs_sphere": 0.575,
+      "floor_obj": false
+    }
+  ]
+}

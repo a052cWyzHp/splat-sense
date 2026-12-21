@@ -246,10 +246,41 @@ def build_scene_from_spheres(
     return {"scene_id": scene_id, "domain": domain, "objects": objs}
 
 
-def build_real_and_orchard_3dgs_scenes() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def build_scene_from_flashsplat_masks(
+    scene_id: str,
+    masks_data: dict[str, Any],
+    domain: str = "indoor",
+) -> dict[str, Any] | None:
+    """Use exact SAM 2.1 + FlashSplat foreground Gaussian masks (zero wall/floor sphere bleed!)."""
+    entry = masks_data.get(scene_id)
+    if not entry:
+        return None
+    objs = []
+    for rec in entry["objects"]:
+        cstats = np.asarray(rec["color_6d"], dtype=np.float32)
+        objs.append({
+            "label": rec["label"],
+            "pts": np.asarray(rec["pts"], dtype=np.float32),
+            "rgb": np.asarray(rec["rgb"], dtype=np.float32),
+            "geom_6d": np.asarray(rec["geom_6d"], dtype=np.float32),
+            "color_6d": cstats,
+            "color_name": rec.get("color_name") or dominant_color_name_from_rgb(float(cstats[0]), float(cstats[1]), float(cstats[2])),
+            "domain": domain,
+            "num_pts": int(rec["num_pts"]),
+            "mean_purity": float(rec.get("mean_purity", 1.0)),
+            "mask_source": "flashsplat",
+        })
+    return {"scene_id": scene_id, "domain": domain, "objects": objs}
+
+
+def build_real_and_orchard_3dgs_scenes(flashsplat_masks_path: str = "") -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Return (train_3dgs_scenes, heldout_3dgs_scenes) strictly separated."""
     train_3dgs: list[dict[str, Any]] = []
     heldout_3dgs: list[dict[str, Any]] = []
+    fs_data: dict[str, Any] = {}
+    if flashsplat_masks_path and Path(flashsplat_masks_path).exists():
+        fs_data = torch.load(flashsplat_masks_path, map_location="cpu", weights_only=False)
+        print(f"Loaded tight FlashSplat masks from {flashsplat_masks_path}: scenes={list(fs_data.keys())}")
 
     # --- Train: room.ply (verified RANSAC up from Iteration 2!) ---
     room_specs = [
@@ -262,7 +293,7 @@ def build_real_and_orchard_3dgs_scenes() -> tuple[list[dict[str, Any]], list[dic
         {"label": "potted plant", "centroid": [1.89, 2.99, -1.91], "radius": 0.65},
         {"label": "slippers", "centroid": [0.953, 2.368, 2.63], "radius": 0.30},
     ]
-    r_sc = build_scene_from_spheres("room_3dgs", "/content/room.ply", [0.0016, -0.8904, -0.4552], room_specs, "indoor")
+    r_sc = build_scene_from_flashsplat_masks("room_3dgs", fs_data, "indoor") if "room_3dgs" in fs_data else build_scene_from_spheres("room_3dgs", "/content/room.ply", [0.0016, -0.8904, -0.4552], room_specs, "indoor")
     if r_sc:
         train_3dgs.append(r_sc)
 
@@ -327,7 +358,7 @@ def build_real_and_orchard_3dgs_scenes() -> tuple[list[dict[str, Any]], list[dic
         {"label": "air conditioner", "centroid": [-0.300, 0.065, 0.484], "radius": 0.22, "color_name": "white"},
         {"label": "chandelier", "centroid": [-0.089, -0.382, 1.175], "radius": 0.20, "color_name": "white"},
     ]
-    p_sc = build_scene_from_spheres("presello_room", "/content/presello_room.ply", [0.0825, -0.9937, -0.0759], presello_specs, "indoor", radius_fallback=0.25)
+    p_sc = build_scene_from_flashsplat_masks("presello_room", fs_data, "indoor") if "presello_room" in fs_data else build_scene_from_spheres("presello_room", "/content/presello_room.ply", [0.0825, -0.9937, -0.0759], presello_specs, "indoor", radius_fallback=0.25)
     if p_sc:
         heldout_3dgs.append(p_sc)
 
@@ -337,7 +368,7 @@ def build_real_and_orchard_3dgs_scenes() -> tuple[list[dict[str, Any]], list[dic
         {"label": "computer monitor", "centroid": [-0.712, 0.123, 0.247], "radius": 0.22},
         {"label": "air conditioner", "centroid": [0.769, 1.265, -0.262], "radius": 0.26},
     ]
-    m_sc = build_scene_from_spheres("my_room", "/content/my_room.ply", [0.0, -1.0, 0.0], myroom_specs, "indoor", radius_fallback=0.28)
+    m_sc = build_scene_from_flashsplat_masks("my_room", fs_data, "indoor") if "my_room" in fs_data else build_scene_from_spheres("my_room", "/content/my_room.ply", [0.0, -1.0, 0.0], myroom_specs, "indoor", radius_fallback=0.28)
     if m_sc:
         heldout_3dgs.append(m_sc)
 
@@ -582,6 +613,7 @@ def main() -> None:
     parser.add_argument("--stage1_target", type=int, default=7500)
     parser.add_argument("--stage2_target", type=int, default=26500)
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--flashsplat_masks", type=str, default="", help="Optional .pt file from extract_flashsplat_masks.py")
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir)
@@ -613,7 +645,7 @@ def main() -> None:
     train_scannet = scannet_parsed[args.n_scannet_val:]
 
     # 2. Load real 3DGS scenes + orchard ripeness scenes + strictly held-out test scenes
-    train_3dgs, heldout_3dgs = build_real_and_orchard_3dgs_scenes()
+    train_3dgs, heldout_3dgs = build_real_and_orchard_3dgs_scenes(args.flashsplat_masks)
     all_scenes = train_scannet + val_scannet + train_3dgs + heldout_3dgs
 
     train_ids = [s["scene_id"] for s in train_scannet + train_3dgs]

@@ -23,9 +23,11 @@ from pathlib import Path
 from typing import Any, Optional
 
 SCENE_START_TOKEN = "<|scene_start|>"
-OBJ_TOKEN = "<|obj_3d|>"
+OBJ_SEM_TOKEN = "<|obj_sem|>"
+OBJ_POS_TOKEN = "<|obj_pos|>"
+OBJ_TOKEN = OBJ_SEM_TOKEN  # backwards-compat alias
 SCENE_END_TOKEN = "<|scene_end|>"
-SPECIAL_3D_TOKENS = [SCENE_START_TOKEN, OBJ_TOKEN, SCENE_END_TOKEN]
+SPECIAL_3D_TOKENS = [SCENE_START_TOKEN, OBJ_SEM_TOKEN, OBJ_POS_TOKEN, SCENE_END_TOKEN]
 
 UNI3D_FEAT_DIM = 1024
 COLOR_FEAT_DIM = 6
@@ -33,7 +35,9 @@ GEOM_RAW_DIM = 6
 DEFAULT_NUM_FREQS = 12
 DEFAULT_MIN_EXP = -2
 POS_FEAT_DIM = GEOM_RAW_DIM + GEOM_RAW_DIM * 2 * DEFAULT_NUM_FREQS  # 150
-PROJECTOR_INPUT_DIM = UNI3D_FEAT_DIM + COLOR_FEAT_DIM + POS_FEAT_DIM  # 1180
+SEM_INPUT_DIM = UNI3D_FEAT_DIM + COLOR_FEAT_DIM  # 1030
+POS_INPUT_DIM = POS_FEAT_DIM  # 150
+PROJECTOR_INPUT_DIM = SEM_INPUT_DIM + POS_INPUT_DIM  # 1180
 QWEN3_4B_HIDDEN_DIM = 2560
 
 DEFAULT_HELD_OUT_SCENES = ("presello_room", "my_room")
@@ -133,8 +137,8 @@ def compute_octant_relation_zup(
 
 
 def build_scene_prefix(num_objects: int) -> str:
-    """Pure soft-token scene prefix: zero object names, zero numeric coordinates, zero 2D renders."""
-    slots = " ".join(f"[{i}]{OBJ_TOKEN}" for i in range(num_objects))
+    """Pure 2-token disentangled soft-token scene prefix: zero object names, zero numeric coordinates, zero 2D renders."""
+    slots = " ".join(f"[{i}]{OBJ_SEM_TOKEN}{OBJ_POS_TOKEN}" for i in range(num_objects))
     return f"{SCENE_START_TOKEN} {slots} {SCENE_END_TOKEN}"
 
 
@@ -472,22 +476,50 @@ try:
             h = self.w_down(h)
             return self.out_norm(h) * self.out_scale
 
+    class DisentangledProjector3D(nn.Module):
+        """v3.1 2-Token Disentangled Projector: separate SwiGLU branches for semantic (<|obj_sem|>) and geometry (<|obj_pos|>)."""
+
+        def __init__(
+            self,
+            d_sem_in: int = SEM_INPUT_DIM,
+            d_pos_in: int = POS_INPUT_DIM,
+            d_hidden: int = QWEN3_4B_HIDDEN_DIM,
+            d_llm: int = QWEN3_4B_HIDDEN_DIM,
+            init_scale: float = 0.05,
+        ):
+            super().__init__()
+            self.d_sem_in = d_sem_in
+            self.d_pos_in = d_pos_in
+            self.d_hidden = d_hidden
+            self.d_llm = d_llm
+            self.sem_proj = SwiGLUProjector3D(d_in=d_sem_in, d_hidden=d_hidden, d_llm=d_llm, init_scale=init_scale)
+            self.pos_proj = SwiGLUProjector3D(d_in=d_pos_in, d_hidden=d_hidden, d_llm=d_llm, init_scale=init_scale)
+
+        def forward(self, sem_x: torch.Tensor, pos_x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+            return self.sem_proj(sem_x), self.pos_proj(pos_x)
+
     def inject_3d_soft_tokens(
         input_ids: torch.Tensor,
         text_embeds: torch.Tensor,
-        obj_soft_tokens_list: list[torch.Tensor],
-        obj_token_id: int,
+        sem_tokens_list: list[torch.Tensor],
+        pos_tokens_list: list[torch.Tensor],
+        sem_token_id: int,
+        pos_token_id: int,
     ) -> torch.Tensor:
-        """Differentiably replace each <|obj_3d|> placeholder embedding with projected 3D soft tokens."""
+        """Differentiably replace each <|obj_sem|> and <|obj_pos|> placeholder embedding with projected 3D soft tokens."""
         out = text_embeds.clone()
         bsz = input_ids.shape[0]
         for b in range(bsz):
-            positions = (input_ids[b] == obj_token_id).nonzero(as_tuple=False).squeeze(-1)
-            toks = obj_soft_tokens_list[b].to(out.dtype)
-            if positions.numel() == 0:
-                continue
-            k = min(int(positions.numel()), int(toks.shape[0]))
-            out[b, positions[:k]] = toks[:k]
+            sem_pos = (input_ids[b] == sem_token_id).nonzero(as_tuple=False).squeeze(-1)
+            if sem_pos.numel() > 0:
+                sem_toks = sem_tokens_list[b].to(out.dtype)
+                k_s = min(int(sem_pos.numel()), int(sem_toks.shape[0]))
+                out[b, sem_pos[:k_s]] = sem_toks[:k_s]
+            geo_pos = (input_ids[b] == pos_token_id).nonzero(as_tuple=False).squeeze(-1)
+            if geo_pos.numel() > 0:
+                pos_toks = pos_tokens_list[b].to(out.dtype)
+                k_p = min(int(geo_pos.numel()), int(pos_toks.shape[0]))
+                out[b, geo_pos[:k_p]] = pos_toks[:k_p]
         return out
 
     def setup_qwen3_4b(
@@ -498,7 +530,7 @@ try:
         lora_dropout: float = 0.05,
         adapter_dir: Optional[str] = None,
     ):
-        """Load Qwen/Qwen3-4B in 4-bit NF4 (bf16 compute) with <|scene_start|>/<|obj_3d|>/<|scene_end|>."""
+        """Load Qwen/Qwen3-4B in 4-bit NF4 (bf16 compute) with <|scene_start|>/<|obj_sem|>/<|obj_pos|>/<|scene_end|>."""
         from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
         from peft import LoraConfig, PeftModel, get_peft_model
 
@@ -506,10 +538,10 @@ try:
         if tokenizer.pad_token is None:
             tokenizer.pad_token = tokenizer.eos_token
         tokenizer.padding_side = "right"
-        # Add our 3 special 3D tokens safely (resize vocab only once; Qwen3 has headroom!)
         orig_len = len(tokenizer)
         added = tokenizer.add_special_tokens({"additional_special_tokens": SPECIAL_3D_TOKENS})
-        obj_token_id = tokenizer.convert_tokens_to_ids(OBJ_TOKEN)
+        sem_token_id = tokenizer.convert_tokens_to_ids(OBJ_SEM_TOKEN)
+        pos_token_id = tokenizer.convert_tokens_to_ids(OBJ_POS_TOKEN)
 
         bnb_cfg = BitsAndBytesConfig(
             load_in_4bit=True,
@@ -520,13 +552,12 @@ try:
         llm = AutoModelForCausalLM.from_pretrained(
             model_id,
             quantization_config=bnb_cfg,
-            torch_dtype=torch.bfloat16,
+            dtype=torch.bfloat16,
             device_map="auto",
             attn_implementation="sdpa",
         )
         if added > 0:
             llm.resize_token_embeddings(len(tokenizer))
-            # Initialize newly added special tokens near mean embedding scale
             with torch.no_grad():
                 emb = llm.get_input_embeddings().weight
                 mu = emb[:orig_len].float().mean(dim=0)
@@ -551,11 +582,11 @@ try:
             for p in llm.parameters():
                 p.requires_grad_(False)
 
-        return llm, tokenizer, obj_token_id
+        return llm, tokenizer, sem_token_id, pos_token_id
 
     def save_v3_checkpoint(
         out_dir: str | Path,
-        projector: SwiGLUProjector3D,
+        projector: nn.Module,
         llm: Any = None,
         config: Optional[dict] = None,
     ) -> Path:
@@ -572,14 +603,22 @@ try:
         ckpt_dir: str | Path,
         device: str | torch.device = "cuda",
         dtype: torch.dtype = torch.bfloat16,
-    ) -> tuple[SwiGLUProjector3D, dict]:
+    ) -> tuple[nn.Module, dict]:
         p = Path(ckpt_dir)
         cfg = json.loads((p / "config.json").read_text(encoding="utf-8")) if (p / "config.json").exists() else {}
-        proj = SwiGLUProjector3D(
-            d_in=int(cfg.get("d_in", PROJECTOR_INPUT_DIM)),
-            d_hidden=int(cfg.get("d_hidden", QWEN3_4B_HIDDEN_DIM)),
-            d_llm=int(cfg.get("d_llm", QWEN3_4B_HIDDEN_DIM)),
-        )
+        if cfg.get("projector_type") == "disentangled_2tok":
+            proj: nn.Module = DisentangledProjector3D(
+                d_sem_in=int(cfg.get("d_sem_in", SEM_INPUT_DIM)),
+                d_pos_in=int(cfg.get("d_pos_in", POS_INPUT_DIM)),
+                d_hidden=int(cfg.get("d_hidden", QWEN3_4B_HIDDEN_DIM)),
+                d_llm=int(cfg.get("d_llm", QWEN3_4B_HIDDEN_DIM)),
+            )
+        else:
+            proj = SwiGLUProjector3D(
+                d_in=int(cfg.get("d_in", PROJECTOR_INPUT_DIM)),
+                d_hidden=int(cfg.get("d_hidden", QWEN3_4B_HIDDEN_DIM)),
+                d_llm=int(cfg.get("d_llm", QWEN3_4B_HIDDEN_DIM)),
+            )
         sd = torch.load(p / "projector.pt", map_location="cpu", weights_only=True)
         proj.load_state_dict(sd, strict=True)
         return proj.to(device=device, dtype=dtype), cfg
