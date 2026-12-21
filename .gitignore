@@ -1,0 +1,19 @@
+# Personal room media (excluded for privacy)
+my room/
+results/my_room_*
+my_room.*
+
+# Python & Jupyter caches
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Secrets & environment files
+.env
+.env.*
+
+# Large binary artifacts / model weights / 3D splats
+*.ply
+*.pt
+*.pth
+*.safetensors
