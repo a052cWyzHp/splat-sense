@@ -1,5 +1,12 @@
 # Splat-Sense
 
+![Version](https://img.shields.io/badge/version-v3.0.0-0ea5e9)
+![3DGS](https://img.shields.io/badge/3D-Gaussian%20Splatting-10b981)
+![LLM](https://img.shields.io/badge/LLM-Qwen3--4B%20QLoRA-6366f1)
+![3D Encoder](https://img.shields.io/badge/Encoder-Uni3D--Small-f59e0b)
+![Reconstruction](https://img.shields.io/badge/Reconstruction-VGGT--1B%20%2B%20gsplat-ec4899)
+![Runtime](https://img.shields.io/badge/Runtime-Google%20Colab%20Pro-f97316)
+
 **Giving LLMs native 3D spatial understanding over 3D Gaussian Splats (3DGS).**
 
 Splat-Sense progresses through three Colab-Pro-friendly iterations:
@@ -39,6 +46,35 @@ Splat-Sense progresses through three Colab-Pro-friendly iterations:
 | [overnight_report.md](overnight_report.md) | Iteration 1 report (v1 → v2 active spatial reasoning agent) |
 | [iteration2_report.md](iteration2_report.md) | Iteration 2 report (v2.1 RANSAC alignment, BEV de-overlap, house tour, orchard ripeness) |
 | [iteration3_report.md](iteration3_report.md) | Iteration 3 report (v3.0 native 3DGS-LLM live training, zero-API benchmark, and v3.1 roadmap) |
+
+---
+
+## Credits & Acknowledgments
+
+Splat-Sense builds on open-source research, models, and community tools:
+
+- **3D Reconstruction & Rendering**
+  - [`gsplat`](https://github.com/nerfstudio-project/gsplat) (Nerfstudio / Ye et al.) — fast differentiable 3D Gaussian Splatting rasterizer
+  - [`VGGT-1B`](https://github.com/facebookresearch/vggt) (Meta AI / Wang et al.) — pose-free visual geometry & camera reconstruction
+  - [`COLMAP`](https://colmap.github.io/) / [`pycolmap`](https://github.com/colmap/pycolmap) — Structure-from-Motion camera calibration
+  - [`viser`](https://github.com/nerfstudio-project/viser) (Nerfstudio) — interactive browser-based 3DGS viewer
+  - [`SuperSplat`](https://superspl.at/editor) (PlayCanvas) — browser 3DGS editor & sharing
+- **3D Segmentation & Lifting**
+  - [`SAM 2.1`](https://github.com/facebookresearch/sam2) (Meta AI) — promptable 2D segmentation masks
+  - `FlashSplat` (Shen et al.) — autograd multi-view lifting of 2D masks to 3D Gaussians
+- **Native 3DGS-LLM Modality (v3.0)**
+  - [`BAAI/Uni3D`](https://huggingface.co/BAAI/Uni3D) (`Uni3D-Small`, Zhou et al.) — 3D point-cloud feature encoder
+  - [`Qwen/Qwen3-4B`](https://huggingface.co/Qwen/Qwen3-4B) (Alibaba Qwen Team) — open-weight LLM backbone
+  - [`PyTorch`](https://pytorch.org/) & Hugging Face ecosystem (`transformers`, `peft`, `bitsandbytes`, `timm`)
+- **Datasets & Sample Media**
+  - `ScanNet` (Dai et al., accessed via [`zahidpichen/scannet-dataset`](https://huggingface.co/datasets/zahidpichen/scannet-dataset))
+  - Sample `room.ply` ([`dylanebert/3dgs`](https://huggingface.co/datasets/dylanebert/3dgs))
+  - Presello House Tour 552 (*"Smart Space Planning"*, [YouTube `oMkt2as_kFE`](https://www.youtube.com/watch?v=oMkt2as_kFE))
+  - 4K Apple Orchard Walking Tour (*Honeycrisp & Cosmic Crisp*, [YouTube `XXoqDWOo2S8`](https://www.youtube.com/watch?v=XXoqDWOo2S8))
+- **VLM Backend (v1–v2.1)**
+  - `Google Gemini 3.7 Flash` via [`OpenRouter`](https://openrouter.ai/)
+- **Research Foundations**
+  - `3D-LLM`, `LLaVA-3D`, `Video-3D LLM`, `SceneSplat`, `LangSplat`, `VLM-3R`, `FruitNeRF`, and `FruitGaussian` — full notes in [research_findings.md](research_findings.md) and [video_to_3d_and_spatial_reasoning.md](video_to_3d_and_spatial_reasoning.md)
 
 ---
 
