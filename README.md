@@ -29,15 +29,47 @@ Splat-Sense progresses through three Colab-Pro-friendly iterations:
 
 ---
 
+## v3.0 Results & Limitations
+
+Trained live on Colab Pro (`NVIDIA L4`, `22.0 GB` VRAM) over **70 scenes / 1,075 objects / 34,000 Q&A pairs** (`7,500` Stage 1 + `26,500` Stage 2, zero-leakage holdout for 2 real 3DGS rooms and 5 ScanNet validation rooms):
+- **Stage 1 (Projector-only, `12.6M` params):** `235` steps in `13.1 min`, peak VRAM **`5.73 GB`**, loss **`5.3419 → 0.7695`**
+- **Stage 2 (Projector + `Qwen3-4B` QLoRA `r=32, alpha=64`, `78.7M` params):** `829` steps in `82.4 min`, peak VRAM **`6.55 GB`**, loss **`3.0581 → 0.4441`**
+- **Zero-API Inference:** **`0` external VLM API calls**, **`0` 2D renders**, **`4.44 GB`** peak VRAM, **`3.47–3.63 s/q`** mean latency
+
+| Split & Model | Grounding | Dist Parse / MAE / `≤0.5u` | Nearest | 8-Octant Exact (`±45°`) | Color |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Held-Out Real 3DGS — Base (`n=80`)** | `5.56%` | `0%` / — / `0%` | `64.29%`\* | `0.00%` (`0.00%`) | `0.00%` |
+| **Held-Out Real 3DGS — v3.0 (`n=80`)** | **`5.56%`** | **`100%` / `0.4815` / `63.64%`** | **`57.14%`** | **`33.33%` (`61.11%`)** | **`37.50%`** |
+| **Unseen ScanNet Val — Base (`n=160`)** | `0.00%` | `0%` / — / `0%` | `9.38%` | `0.00%` (`0.00%`) | `0.00%` |
+| **Unseen ScanNet Val — v3.0 (`n=160`)** | **`15.62%`** | **`100%` / `1.0277` / `34.38%`** | **`34.38%`** | **`25.00%` (`53.12%`)** | **`9.38%`** |
+
+*\*Note:* The untrained base model emitted `[0] [1] [2]...` placeholder enumerations on `nearest`, triggering a fallback ID match on 9/14 held-out items. By contrast, v3.0 generated structured distance-justified comparisons (see [iteration3_report.md](iteration3_report.md) for verbatim transcripts and full methodology).
+
+### Known Limitations & v3.1 Roadmap
+- **Open-vocabulary object naming is currently weak (`5.56%` held-out 3DGS / `15.62%` ScanNet val):** While native 3D **geometry** transferred well (`63.6%` distance `≤0.5u`, `61.1%` `±45°` octant accuracy vs. `0%` base), held-out 3DGS objects were **sphere-cropped** around centroids (mixing in background wall/floor Gaussians), unlike the clean ScanNet instance masks seen in training — causing labels to collapse toward frequent indoor priors (`"box"`, `"couch"`).
+- **Small training scale & balanced orchard prior:** Only `55` indoor ScanNet rooms and `1` real orchard tree (`appleA` + 6 balanced color-augmented variants) were used, causing zero-shot `appleB` ripeness queries to fall back to a balanced `2 ripe / 2 turning / 2 unripe` prior instead of reading the redness score directly.
+- **Single soft-token bottleneck & 1-epoch schedule:** Compressing shape (`1024`), color (`6`), and Fourier coordinates (`150`) into **one** token (`[2560]`) forces semantics and geometry to compete during alignment.
+- **Inference latency (`~3.5 s/q`):** Greedy 4-bit NF4 decoding via Hugging Face `generate()` is unmerged and single-stream.
+- **Planned v3.1 upgrades:** Split semantic and geometry soft tokens (2–4 tokens/object), swap sphere crops for tight **SAM 2.1 + FlashSplat** foreground masks, scale training data 10× (`500+` scenes with multi-epoch Stage 1 and unstratified orchard ratios), and pair native 3D grounding with a **deterministic Python math tool head**.
+
+---
+
 ## Quick-Start & Repository Guide
+
+### Colab Notebooks
+
+| Notebook | Launch | Description |
+| :--- | :---: | :--- |
+| [spatial_3dgs_v2_reasoning.ipynb](spatial_3dgs_v2_reasoning.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/a052cWyzHp/splat-sense/blob/main/spatial_3dgs_v2_reasoning.ipynb) | **v2.1 Active 3D Spatial Reasoning Agent** (recommended for interactive queries, BEV maps, `orchard_farm` mode, and live `viser` viewer) |
+| [video_to_3dgs_colab.ipynb](video_to_3dgs_colab.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/a052cWyzHp/splat-sense/blob/main/video_to_3dgs_colab.ipynb) | **Video-to-3DGS Builder** (`VGGT-1B + gsplat` pose-free or `COLMAP + gsplat`, YouTube snippet support, adaptive blur rejection) |
+| [train_native_3dgs_llm.ipynb](train_native_3dgs_llm.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/a052cWyzHp/splat-sense/blob/main/train_native_3dgs_llm.ipynb) | **v3.0 Two-Stage Trainer** (`Uni3D-Small` + `SwiGLU` projector + `Qwen3-4B` QLoRA on 70 scenes / 34,000 Q&A pairs) |
+| [eval_native_3dgs_llm.ipynb](eval_native_3dgs_llm.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/a052cWyzHp/splat-sense/blob/main/eval_native_3dgs_llm.ipynb) | **v3.0 Zero-API Evaluator** comparing trained native 3DGS-LLM against untrained random-projector `Qwen3-4B` |
+| [spatial_3dgs_prototype.ipynb](spatial_3dgs_prototype.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/a052cWyzHp/splat-sense/blob/main/spatial_3dgs_prototype.ipynb) | **v1 Prototype** (lightweight single-turn lookup baseline) |
+
+### Scripts, Guides & Reports
 
 | File | Description |
 | :--- | :--- |
-| [spatial_3dgs_v2_reasoning.ipynb](spatial_3dgs_v2_reasoning.ipynb) | **v2.1 Active 3D Spatial Reasoning Agent** (recommended for interactive queries, BEV maps, `orchard_farm` mode, and live `viser` viewer) |
-| [video_to_3dgs_colab.ipynb](video_to_3dgs_colab.ipynb) | **Video-to-3DGS Builder** (`VGGT-1B + gsplat` pose-free or `COLMAP + gsplat`, YouTube snippet support, adaptive blur rejection) |
-| [train_native_3dgs_llm.ipynb](train_native_3dgs_llm.ipynb) | **v3.0 Two-Stage Trainer** (`Uni3D-Small` + `SwiGLU` projector + `Qwen3-4B` QLoRA on 70 scenes / 34,000 Q&A pairs) |
-| [eval_native_3dgs_llm.ipynb](eval_native_3dgs_llm.ipynb) | **v3.0 Zero-API Evaluator** comparing trained native 3DGS-LLM against untrained random-projector `Qwen3-4B` |
-| [spatial_3dgs_prototype.ipynb](spatial_3dgs_prototype.ipynb) | **v1 Prototype** (lightweight single-turn lookup baseline) |
 | [native_3dgs_llm.py](native_3dgs_llm.py) | Core v3.0 architecture (pure-PyTorch FPS/KNN `Uni3D-Small`, Fourier pos encoding, SwiGLU projector, soft-token injection, checkpoint save/load) |
 | [build_3dgs_dataset.py](build_3dgs_dataset.py) | 70-scene / 1,075-object / 34,000-pair zero-leakage dataset builder |
 | [COLAB_GUIDE.md](COLAB_GUIDE.md) | Step-by-step Google Colab Pro setup, API backends, and troubleshooting |
