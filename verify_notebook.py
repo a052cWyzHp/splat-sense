@@ -48,6 +48,8 @@ PY_MODULES = [
     WORKSPACE / "color_test_v3_7.py",
     WORKSPACE / "color_probe_v3_7.py",
     WORKSPACE / "color_compare_v3_7.py",
+    WORKSPACE / "run_grpo_v3_7.py",
+    WORKSPACE / "test_grpo_v3_7_cpu.py",
 ]
 DOCS = [
     WORKSPACE / "research_findings.md",

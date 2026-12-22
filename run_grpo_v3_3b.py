@@ -22,11 +22,12 @@ VAL = ["scene0005_00", "scene0013_00", "scene0014_00", "scene0016_00", "scene002
 
 
 class Policy:
-    """Qwen3-4B + LoRA + projector, with batched sampling and differentiable answer log-probabilities."""
+    """Qwen3 + LoRA + projector, with batched sampling and differentiable answer log-probabilities."""
 
-    def __init__(self, ckpt: str, dataset_dir: str):
-        self.dev = torch.device("cuda")
-        self.llm, self.tok, self.sid, self.pid = setup_qwen3_4b(stage=2, adapter_dir=f"{ckpt}/lora_adapter")
+    def __init__(self, ckpt: str, dataset_dir: str, device: str = "cuda"):
+        self.dev = torch.device(device)
+        model_id = json.loads(Path(f"{ckpt}/config.json").read_text()).get("model_id", "Qwen/Qwen3-4B")
+        self.llm, self.tok, self.sid, self.pid = setup_qwen3_4b(model_id=model_id, stage=2, adapter_dir=f"{ckpt}/lora_adapter")
         self.proj, self.cfg = load_v3_projector(ckpt, device=self.dev, dtype=torch.float32)
         self.fused = bool(self.cfg.get("use_2d_crop_fusion", False))
         self.enc = FourierPositionalEncoder3D().to(self.dev)

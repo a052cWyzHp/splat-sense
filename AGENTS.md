@@ -25,6 +25,8 @@ A diagnostic, not a new recommended model. Full write-up: `iteration3_7_report.m
 - **Color was never learned.** ScanNet color labels are a fixed formula of the mean RGB in the input, yet models score about the same on trained and new questions and rarely follow swapped color numbers.
 - Without crops or augmentation, the 0.6B model is level with or ahead of v3.5 on direction, distance, nearest, and grounding (one run).
 
+> **Parked for later: the GRPO script `run_grpo_v3_7.py` is not part of this color test.** They share the number 3.7 only because each was planned as the step after v3.6. The script has never run on a GPU or on real v3.6 weights, so it has no results. "v3.7" in this file and `iteration3_7_report.md` means the color test. Do not run the script without the user's approval.
+
 ---
 
 ## Earlier Experiment (`v3.6` the v3.5 recipe on Qwen3-4B, complete, all gates passed)
@@ -177,9 +179,14 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 | `compare_v3_2_v3_3a.py` | Paired v3.2 vs. v3.3A comparison, significance tests, and chart |
 | `diagnose_token_usage.py` | Token-swap test: does the LLM actually read `<\|obj_sem\|>` and `<\|obj_pos\|>`? |
 | `grpo_rewards.py` / `run_grpo_v3_3b.py` | v3.3B deterministic rewards (pure Python) / GRPO trainer |
+| `run_grpo_v3_7.py` | **Parked for later, never run on a GPU; not the v3.7 color test.** GRPO for v3.5/v3.6 checkpoints: 180-token direction answers, step-by-step direction reward, coordinate loss kept on, save and resume |
+| `test_grpo_v3_7_cpu.py` | CPU `pytest` suite for the parked GRPO trainer and its rewards (tiny random model, no GPU or network) |
 | `compare_sft_vs_grpo.py` | Paired SFT vs. SFT+GRPO comparison, guess check, and chart |
 | `test_v3_3b_gpu.py` | Live GPU checks for the GRPO trainer |
 | `speed_v3_3c.py` / `quantize_w4_v3_3c.py` | v3.3C LoRA merge, HF/vLLM timing and scoring / 4-bit compression for vLLM |
+| `speed_v3_6.py` | Speed benchmark per task for v3.5/v3.6, with a 180-token limit for direction answers (not yet run on a GPU) |
+| `verify_worked_math.py` | Sorts each worked direction answer into one of 11 outcomes, to show which step went wrong |
+| `test_v3_6_tools_cpu.py` | CPU `pytest` suite for the two tools above |
 | `plot_speed_v3_3c.py` | v3.3C speed and accuracy tables and chart |
 | `scenesplat_install_v3_3c.sh` / `scenesplat_check_v3_3c.py` | Isolated SceneSplat environment / forward-pass check with random weights |
 | `gates_v3_4.py` / `compare_v3_4.py` | v3.4 pass/fail gates / v3.3C vs. v3.4 comparison and chart |
@@ -251,6 +258,7 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
   - **v3.5** (direction answers that show their working, Qwen3-0.6B): trained, evaluated, and gated. All three gates and both stricter checks passed. Reported in `iteration3_5_report.md`.
   - **v3.6** (the v3.5 recipe on Qwen3-4B): trained, evaluated, and gated. All three gates and both stricter checks passed. Reported in `iteration3_6_report.md`. The trainer can now save and resume.
   - **v3.7** (color test, Qwen3-0.6B): neither the 2D crops nor the point augmentation explains the poor color answers. Reported in `iteration3_7_report.md`.
+  - **Merged into `main` from the cloud session:** `feat/v36-speed-verifier` (`speed_v3_6.py`, `verify_worked_math.py`) and `feat/v37-grpo-steps` (`run_grpo_v3_7.py`, **parked for later**, and the worked-steps reward in `grpo_rewards.py`). CPU tests only; neither the benchmark nor the GRPO trainer has run on a GPU.
 - **(b) Latest Commit / Tag & Checkpoints:**
   - **Code:** tip of `main` (latest tag is still `v3.2.0`).
   - **v3.7 (Qwen3-0.6B, diagnostic):** `/content/ck/no_crop/stage2_final/` and `/content/ck/no_crop_no_aug/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_7_color_checkpoints/`. Scripts are in `/content/v37/`.
@@ -275,4 +283,4 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 - **(d) Exact Next Task (needs the user's approval; do not rerun GRPO before it):**
   1. On Qwen3-0.6B, train color answers that write the RGB numbers before the name; in a second run, add a color loss on `<|obj_sem|>`. Score with `color_test_v3_7.py` and set the pass mark before training.
   2. Test height augmentation (shifted or stretched `z`) for the misread heights.
-  3. GRPO (`run_grpo_v3_3b.py`) is a low priority: its rewards score geometry, which is now the strongest part. If it is rerun, raise `--max_new` (default 56) to at least 180 and check its direction reward against the longer format first.
+  3. **Parked:** GRPO. Its rewards score geometry, which is now the strongest part. If the user approves it later, use `run_grpo_v3_7.py` (commands in its docstring), not `run_grpo_v3_3b.py`. First do a short GPU check with `--steps 2 --save_every 1 --dev_per_task 8` and a throwaway `--out_dir`.
