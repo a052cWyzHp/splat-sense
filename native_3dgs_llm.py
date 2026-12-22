@@ -40,6 +40,17 @@ POS_INPUT_DIM = POS_FEAT_DIM  # 150
 PROJECTOR_INPUT_DIM = SEM_INPUT_DIM + POS_INPUT_DIM  # 1180
 QWEN3_4B_HIDDEN_DIM = 2560
 
+# v3.3A opt-in 2D+3D semantic fusion. False = strict pure-3D mode (renders_2d_count = 0).
+USE_2D_CROP_FUSION = False
+CROP2D_ENCODER_ID = "google/siglip2-base-patch16-224"
+CROP2D_FEAT_DIM = 768
+FUSED_SEM_INPUT_DIM = SEM_INPUT_DIM + CROP2D_FEAT_DIM  # 1798
+
+
+def semantic_input_dim(use_2d_crop_fusion: bool = USE_2D_CROP_FUSION) -> int:
+    """Input width of the <|obj_sem|> branch: 1030 (pure 3D) or 1798 (Uni3D + color + SigLIP2 crop)."""
+    return FUSED_SEM_INPUT_DIM if use_2d_crop_fusion else SEM_INPUT_DIM
+
 DEFAULT_HELD_OUT_SCENES = ("presello_room", "my_room")
 
 
@@ -310,6 +321,29 @@ try:
             p = p / scale
         return np.concatenate([p, c], axis=-1).astype(np.float32)
 
+    def augment_points_3dgs_style(xyz: np.ndarray, rgb: np.ndarray, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
+        """Make a clean ScanNet object cloud look like a reconstructed 3DGS object: one-sided
+        occlusion, random dropout, position jitter, a few floaters, and exposure/color drift."""
+        rng = np.random.default_rng(seed)
+        p = np.asarray(xyz, dtype=np.float32)
+        c = np.asarray(rgb, dtype=np.float32)
+        size = max(float((p.max(axis=0) - p.min(axis=0)).max()), 1e-4)
+        d = rng.normal(size=3)
+        proj = p @ (d / (np.linalg.norm(d) + 1e-8)).astype(np.float32)
+        keep = proj >= np.quantile(proj, rng.uniform(0.0, 0.10))
+        keep &= rng.random(len(p)) < rng.uniform(0.60, 0.90)
+        if keep.sum() >= 32:
+            p, c = p[keep], c[keep]
+        p = p + rng.normal(0.0, rng.uniform(0.001, 0.004) * size, p.shape).astype(np.float32)
+        n_fl = int(rng.uniform(0.0, 0.005) * len(p))
+        if n_fl > 0:
+            lo, hi = p.min(axis=0) - 0.08 * size, p.max(axis=0) + 0.08 * size
+            p = np.concatenate([p, rng.uniform(lo, hi, (n_fl, 3)).astype(np.float32)])
+            c = np.concatenate([c, c[rng.integers(0, len(c), n_fl)]])
+        gain, bias = rng.uniform(0.95, 1.05, 3), rng.uniform(-0.015, 0.015, 3)
+        c = np.clip(c * gain + bias + rng.normal(0.0, 0.02, c.shape), 0.0, 1.0)
+        return p.astype(np.float32), c.astype(np.float32)
+
 except ImportError:
     np = None  # type: ignore
 
@@ -542,6 +576,19 @@ try:
 
         def forward(self, sem_x: torch.Tensor, pos_x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
             return self.sem_proj(sem_x), self.pos_proj(pos_x)
+
+    def build_semantic_input(
+        uni3d: torch.Tensor,
+        color_6d: torch.Tensor,
+        crop2d: Optional[torch.Tensor] = None,
+        use_2d_crop_fusion: bool = USE_2D_CROP_FUSION,
+    ) -> torch.Tensor:
+        """Concatenate <|obj_sem|> inputs. Pure-3D mode never touches crop2d; fused mode requires it."""
+        if not use_2d_crop_fusion:
+            return torch.cat([uni3d, color_6d], dim=-1)
+        if crop2d is None:
+            raise ValueError("use_2d_crop_fusion=True but this scene has no crop2d features")
+        return torch.cat([uni3d, color_6d, crop2d], dim=-1)
 
     def inject_3d_soft_tokens(
         input_ids: torch.Tensor,

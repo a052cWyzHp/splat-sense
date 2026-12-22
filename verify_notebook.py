@@ -18,6 +18,12 @@ NOTEBOOKS = [
 PY_MODULES = [
     WORKSPACE / "native_3dgs_llm.py",
     WORKSPACE / "build_3dgs_dataset.py",
+    WORKSPACE / "extract_2d_crop_features.py",
+    WORKSPACE / "run_train_v3_3a.py",
+    WORKSPACE / "run_eval_v3_3a.py",
+    WORKSPACE / "compare_v3_2_v3_3a.py",
+    WORKSPACE / "test_v3_3a_gpu.py",
+    WORKSPACE / "diagnose_token_usage.py",
 ]
 DOCS = [
     WORKSPACE / "research_findings.md",
@@ -28,6 +34,7 @@ DOCS = [
     WORKSPACE / "iteration3_report.md",
     WORKSPACE / "iteration3_1_report.md",
     WORKSPACE / "iteration3_2_report.md",
+    WORKSPACE / "iteration3_3a_report.md",
     WORKSPACE / "AGENTS.md",
     WORKSPACE / "CLAUDE.md",
 ]
@@ -501,6 +508,48 @@ class TestAllDeliverables(unittest.TestCase):
         self.assertAlmostEqual(d01_n * scale, d01_raw, places=5)
         self.assertAlmostEqual(d02_n * scale, d02_raw, places=5)
         self.assertEqual(d01_raw < d02_raw, d01_n < d02_n)
+
+    def test_v3_3a_fusion_toggle_defaults_to_pure_3d(self):
+        import sys
+        sys.path.insert(0, str(WORKSPACE))
+        import native_3dgs_llm as n3d
+        self.assertFalse(n3d.USE_2D_CROP_FUSION)
+        self.assertEqual(n3d.semantic_input_dim(), 1030)
+        self.assertEqual(n3d.semantic_input_dim(False), n3d.SEM_INPUT_DIM)
+        self.assertEqual(n3d.semantic_input_dim(True), 1030 + 768)
+
+    def test_v3_3a_eval_guard_and_scoring(self):
+        import sys
+        sys.path.insert(0, str(WORKSPACE))
+        import run_eval_v3_3a as ev
+        # Pure-3D mode must reject any 2D render; fused mode must report the real count
+        self.assertEqual(ev.enforce_zero_api(0, False)["renders_2d_count"], 0)
+        with self.assertRaises(AssertionError):
+            ev.enforce_zero_api(1, False)
+        fused = ev.enforce_zero_api(49, True)
+        self.assertEqual((fused["renders_2d_count"], fused["openrouter_api_calls"], fused["gemini_api_calls"]), (49, 0, 0))
+        # Synonyms only affect the secondary metric, never the main grounding score
+        row = {"task": "grounding", "question": "What object is [0] and where is it located?", "meta": {"obj_id": 0, "label": "sofa"}}
+        sc = ev.score_prediction(row, "[0] is a couch at (0.10, 0.20, 0.30).")
+        self.assertFalse(sc["correct"])
+        self.assertTrue(sc["synonym_correct"])
+
+    def test_v3_3a_point_augmentation_is_light(self):
+        import sys
+        sys.path.insert(0, str(WORKSPACE))
+        import native_3dgs_llm as n3d
+        if n3d.np is None:
+            self.skipTest("numpy not installed")
+        np = n3d.np
+        rng = np.random.default_rng(0)
+        xyz, rgb = rng.uniform(-1, 1, (2000, 3)), rng.uniform(0, 1, (2000, 3))
+        p, c = n3d.augment_points_3dgs_style(xyz, rgb, seed=3)
+        p2, _ = n3d.augment_points_3dgs_style(xyz, rgb, seed=3)
+        self.assertTrue(np.array_equal(p, p2))
+        self.assertEqual(len(p), len(c))
+        self.assertTrue(0.5 * len(xyz) < len(p) < len(xyz))
+        self.assertLess(float(np.abs(p).max()), 1.25)
+        self.assertTrue(0.0 <= float(c.min()) and float(c.max()) <= 1.0)
 
 
 if __name__ == "__main__":

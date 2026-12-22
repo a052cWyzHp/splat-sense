@@ -10,6 +10,24 @@ Build a **native 3D spatial reasoning modality** inside open-weight `Qwen/Qwen3-
 
 ---
 
+## Latest Experiment (`v3.3A`, complete, awaiting user review)
+
+Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/siglip2-base-patch16-224` and joined to `<|obj_sem|>` (`1030-d → 1798-d`). Toggle `USE_2D_CROP_FUSION` (library default `False` = pure 3D, `renders_2d_count = 0`). Full write-up: `iteration3_3a_report.md`. **It is not a clear win, so `v3.2.0` remains the reference model.**
+
+| Metric | Held-out 3DGS v3.2 → v3.3A | ScanNet val v3.2 → v3.3A |
+| :--- | ---: | ---: |
+| Grounding | `5.56%` → `22.22%` | `40.62%` → `50.00%` |
+| Norm dist MAE | `0.4833` → `0.5918` | `0.2711` → `0.3391` |
+| Raw dist MAE | `0.4991` → `0.6254` | `0.8833` → `1.0416` |
+| Nearest | `35.71%` → `50.00%` | `25.00%` → `40.62%` |
+| 8-octant exact (`±45°`) | `5.56%` (`66.67%`) → `22.22%` (`38.89%`) | `25.00%` (`53.12%`) → `9.38%` (`65.62%`) |
+| Color | `37.50%` → `12.50%` | `62.50%` → `37.50%` |
+
+- No accuracy gain is statistically significant. Distance MAE is worse on both splits (95% CI excludes 0), and ScanNet color is worse (p = 0.008).
+- **Both v3.2 and v3.3A ignore `<|obj_pos|>`:** swapping position tokens between objects leaves the answer loss unchanged (`0.4968 → 0.4958` v3.2, `0.4805 → 0.4805` v3.3A on ScanNet val). Distance, nearest and direction scores are not geometry being read.
+
+---
+
 ## Current Verified State (`v3.2.0`)
 
 - **Latest Release:** Commit `5a69a88` on `main`, tag `v3.2.0` (`https://github.com/a052cWyzHp/splat-sense`).
@@ -52,12 +70,17 @@ Build a **native 3D spatial reasoning modality** inside open-weight `Qwen/Qwen3-
 | :--- | :--- |
 | `native_3dgs_llm.py` | Core v3.2 architecture: pure-PyTorch FPS/KNN `Uni3D-Small`, `normalize_scene_geom_6d_unit_cube`, `FourierPositionalEncoder3D`, 2-token `DisentangledProjector3D`, soft-token injection, `assert_zero_leakage`, checkpoint save/load |
 | `build_3dgs_dataset.py` | 265-scene zero-leakage dataset builder with unit-cube normalization, tight FlashSplat mask loading, and locked val/test split parity |
+| `extract_2d_crop_features.py` | v3.3A best-view 2D crop rendering + frozen SigLIP2 features |
+| `run_train_v3_3a.py` / `run_eval_v3_3a.py` | v3.3A two-stage trainer / zero-API evaluator (reads fusion mode from the checkpoint config) |
+| `compare_v3_2_v3_3a.py` | Paired v3.2 vs. v3.3A comparison, significance tests, and chart |
+| `diagnose_token_usage.py` | Token-swap test: does the LLM actually read `<\|obj_sem\|>` and `<\|obj_pos\|>`? |
+| `test_v3_3a_gpu.py` | Live GPU unit test (non-zero gradients, `0.0` reload difference) |
 | `train_native_3dgs_llm.ipynb` | Two-stage Colab Pro `L4` trainer (Stage 1 projector-only, Stage 2 projector + `Qwen3-4B` QLoRA) |
 | `eval_native_3dgs_llm.ipynb` | Zero-API, zero-2D-render evaluator producing merged JSON & 3-way comparison chart |
 | `spatial_3dgs_v2_reasoning.ipynb` | v2.1 active 3D spatial reasoning agent (RANSAC floor alignment, BEV de-overlap, deterministic 3D math, `orchard_farm` mode, `viser`) |
 | `video_to_3dgs_colab.ipynb` | Video-to-3DGS builder (`VGGT-1B + gsplat` pose-free / `COLMAP + gsplat`, blur rejection) |
 | `spatial_3dgs_prototype.ipynb` | v1 multi-view 3DGS + SAM 2.1 + FlashSplat lookup prototype |
-| `verify_notebook.py` | Pure-Python portable verification suite (19 tests: AST, JSON, 3D math, unit-cube bounds, leakage guard, doc placeholder checks) |
+| `verify_notebook.py` | Pure-Python portable verification suite (22 tests: AST, JSON, 3D math, unit-cube bounds, leakage guard, doc placeholder checks) |
 | `README.md` | Public overview, Colab badges, visual highlights, 3-way tables, credits |
 | `COLAB_GUIDE.md` | Colab Pro setup, backends, and troubleshooting |
 | `research_findings.md` | Foundational 3D grounding, language fields, and 3D MLLM literature survey |
@@ -67,7 +90,8 @@ Build a **native 3D spatial reasoning modality** inside open-weight `Qwen/Qwen3-
 | `iteration3_report.md` | Iteration 3 report (v3.0 baseline native 3DGS-LLM) |
 | `iteration3_1_report.md` | Iteration 3.1 report (2-token projector + FlashSplat controlled A/B) |
 | `iteration3_2_report.md` | Iteration 3.2 report (unit-cube normalization + 250-room ScanNet scaling + 3-way benchmark) |
-| `results/` | Committed charts & eval JSONs (`v3_eval_results.json`, `v3_1_eval_results.json`, `v3_2_eval_results.json`, `v3_2_comparison.jpg`, etc.) |
+| `iteration3_3a_report.md` | Iteration 3.3A report (2D-crop fusion, v3.2 vs. v3.3A, position-token finding) |
+| `results/` | Committed charts & eval JSONs (`v3_eval_results.json`, `v3_1_eval_results.json`, `v3_2_eval_results.json`, `v3_3a_eval_results.json`, `v3_2_comparison.jpg`, `v3_3a_comparison.jpg`, etc.) |
 
 ---
 
@@ -98,25 +122,24 @@ Build a **native 3D spatial reasoning modality** inside open-weight `Qwen/Qwen3-
 
 ## Active Handoff State
 
-- **Handoff Direction:** Antigravity (`v3.2.0`) → **Claude Code (`v3.3A` / `v3.3B`)**
-- **Timestamp:** `2026-12-22T04:38+08:00`
+- **Handoff Direction:** Claude Code (`v3.3A` complete) → **User review**, then whichever agent continues
+- **Timestamp:** `2026-12-22` (local, UTC+8)
 - **(a) Completed in This Session:**
-  - Finished v3.2 Stage 1 (`375/375`, loss `0.6767`) & Stage 2 (`1,000/1,000`, loss `0.3352`) on Colab Pro `L4`.
-  - Completed zero-API, zero-2D-render v3.2 evaluation (`n=80` held-out 3DGS + `n=160` ScanNet val + unseen `appleB.ply`), generated & visually audited `results/v3_2_comparison.jpg`, saved `results/v3_2_eval_results.json` (SHA-256 verified), wrote `iteration3_2_report.md`, updated `README.md`, committed & pushed `v3.2.0` (`5a69a88`, tag `v3.2.0`).
-  - Created `AGENTS.md`, `CLAUDE.md`, and promoted portable `verify_notebook.py` to repo root.
+  - Phase 3.3A only: crop extraction (`4,533` crops), GPU unit test, Stage 1 (`375` steps, loss `0.6399`), Stage 2 (`1,000` steps, loss `0.3237`), zero-API evaluation, crop-blank test, and token-swap test.
+  - Re-ran the v3.2 checkpoint with the new evaluator: every published metric reproduced exactly, apart from latency.
+  - Wrote `iteration3_3a_report.md`, `results/v3_3a_comparison.jpg`, and `results/v3_3a_eval_results.json`.
 - **(b) Latest Commit / Tag & Checkpoints:**
-  - **Code:** `main` at `5a69a88` (tag `v3.2.0`) plus this handoff docs commit.
-  - **Colab Checkpoint:** `/content/checkpoints_v3_2/stage2_final/` (`projector.pt` `38.33 MB`, `lora_adapter/` `1,817.45 MB`, `config.json`).
-  - **Google Drive Backup:** `/content/drive/MyDrive/spatial_3dgs_v3_2_checkpoints/stage2_final/`.
-  - **Colab Dataset:** `/content/v3_2_dataset/` (`v3_dataset`, `v3_1_dataset`, `v3_1_flashsplat_masks.pt`, `v3_eval_results.json`, and `v3_1_eval_results.json` also preserved on `/content/`).
-- **(c) Known Issues / Open Findings from v3.2:**
-  - **ScanNet→3DGS domain imbalance (`55:1 → 250:1`):** With still only `1` indoor real-3DGS training scene (`room_3dgs`), held-out real-3DGS grounding dropped back from `22.22%` (v3.1) to `5.56%` (v3.2), even as unseen ScanNet grounding surged to `40.62%` and color to `62.50%`.
-  - **Distance mean collapse (`0.60–0.70`):** Predictions cluster near the normalized mean distance, keeping MAE strong (`0.4991` raw / `0.2711` norm) while weakening `nearest` ranking (`25.00%` ScanNet, `35.71%` held-out).
-  - **Orchard dilution:** `ripeness` fell to `1.2%` of Stage 2 (`373 / 32,000`), causing unseen `appleB.ply` to emit a memorized `Total 12: 4/4/4` template and `-0.41` redness score.
-  - **Note on local repo:** Remember `git` stores only code, reports, and `results/*.jpg`/`*.json` — `.ply`, `.pt`, `.pth`, and `.safetensors` are gitignored.
-- **(d) Exact Next Task for Claude Code (`v3.3`):**
-  1. Read `AGENTS.md` and `iteration3_2_report.md` first.
-  2. Ask/confirm with the user which track to execute first:
-     - **`v3.3A` — 2D+3D Semantic Fusion (behind explicit toggle) & 3DGS Domain Closing:** Add an opt-in multi-view 2D-crop vision token / feature fusion path alongside `<|obj_sem|><|obj_pos|>`, OR expand real 3DGS indoor training scenes + 3DGS-style ScanNet point augmentations (floaters, Gaussian jitter, occlusion dropout) while keeping pure-3D eval mode intact as the baseline.
-     - **`v3.3B` — Verifiable-Reward GRPO RL (deterministic Python rewards):** Fine-tune from `/content/checkpoints_v3_2/stage2_final/` using deterministic programmatic rewards on Euclidean distance error, `nearest` binary ranking accuracy, and 8-octant angular bearing error (plus exact unit-cube recovery check) to break the `0.60–0.70` distance collapse.
-  3. Remember the **Plain-English Rule** before writing any new ML code, run all Colab jobs with `SHOW_INLINE_PLOTS = False`, preserve all hard constraints, update `## Active Handoff State`, run `python verify_notebook.py`, and commit/push on completion.
+  - **Code:** the v3.3A commit at the tip of `main` (no new tag; the latest tag is `v3.2.0`).
+  - **v3.3A checkpoint:** `/content/checkpoints_v3_3a/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_3a_checkpoints/stage2_final/`.
+  - **v3.2 checkpoint (reference):** `/content/checkpoints_v3_2/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_2_checkpoints/stage2_final/`.
+  - **Datasets on Colab:** `/content/v3_3a_dataset/` (adds crop features; question files identical to v3.2) and `/content/v3_2_dataset/`.
+- **(c) Known Issues / Open Findings:**
+  - **The position token is ignored by v3.2 and v3.3A.** Position tokens of different objects are nearly identical after Stage 1 (spread about `0.13` of token size vs. `0.98` untrained and `0.45` in v3.1). Suspected but untested cause: `bf16` projector weights plus no loss that keeps the tokens distinct.
+  - The held-out grounding rise cannot be credited to the crop: blanking the crop also scores `22.22%`. On ScanNet val, blanking it halves grounding (`50.00% → 25.00%`).
+  - v3.3A changed crop fusion, light point augmentation, and the seed together, with one run each, so the distance and color regressions have no isolated cause.
+  - 4 of the 8 held-out objects have labels that never appear in training.
+  - The `colab-mcp` browser link dropped at the end of the session. Per-question v3.3A answers are only on the VM: copy `/content/v3_3a_eval_results.json`, `/content/eval_v3_3a_trained.json`, and `/content/eval_v3_3a_zerocrop.json` before the VM is recycled. The committed JSON holds the aggregates.
+- **(d) Exact Next Task (do not start without the user's go-ahead):**
+  1. **Recommended first: fix the position token.** Keep projector weights in `fp32`, add a small auxiliary loss that recovers each object's coordinates from `<|obj_pos|>`, retrain, and accept the result only if `diagnose_token_usage.py` shows a clear loss increase when positions are swapped.
+  2. **Then Phase 3.3B (GRPO, deterministic Python rewards).** Running it before step 1 would mostly reward better guessing.
+  3. **Then Phase 3.3C** (isolated SceneSplat compatibility check, latency work).

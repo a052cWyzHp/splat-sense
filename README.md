@@ -15,6 +15,8 @@ Splat-Sense progresses through three Colab-Pro-friendly iterations:
 - **v2.1 (`spatial_3dgs_v2_reasoning.ipynb` + `video_to_3dgs_colab.ipynb`)** — Active 3D spatial reasoning agent with **RANSAC floor-plane alignment**, **de-overlapped top-down BEV cognitive maps**, deterministic **3D distance & 8-octant allocentric perspective math**, **video-to-3DGS reconstruction** (`VGGT-1B + gsplat`), and an **orchard apple ripeness grading** tool (`detect_and_grade_instances`).
 - **v3.2 (`train_native_3dgs_llm.ipynb` + `eval_native_3dgs_llm.ipynb`)** — Disentangled **2-token projector** (`<|obj_sem|>` for `Uni3D-Small + color_6d`, `<|obj_pos|>` for `FourierPos6D`) + tight **`SAM 2.1 + FlashSplat` foreground masks** + canonical **`[-1, 1]` unit-cube scene normalization** + **250-room ScanNet scaling** (`265` scenes, `4,527` objects, `44,000` training pairs). Cured v3.1's 3DGS distance regression (`1.2577 → 0.4991`, `≤0.5u 68.18%`, `≤1.0u 86.36%`) and boosted unseen ScanNet val grounding (`15.62% → 40.62%`) and color (`9.38% → 62.50%`) with zero 2D renders and zero external VLM APIs (`4.44 GB` peak VRAM).
 
+- **v3.3A (experimental, opt-in)** — Adds one 2D crop feature per object (frozen `SigLIP2`) to `<|obj_sem|>`. Results are mixed, so v3.2 remains the reference model. See [iteration3_3a_report.md](iteration3_3a_report.md).
+
 ---
 
 ## Visual Highlights
@@ -55,6 +57,18 @@ Trained live on Colab Pro (`NVIDIA L4`, `22.0 GB` VRAM) with **zero-API, zero-2D
 
 *\*Note:* The untrained base model emitted `[0] [1] [2]...` placeholder enumerations on `nearest`, triggering a fallback ID match on 9/14 held-out items (`0%` parse rate on distance/perspective). See [iteration3_2_report.md](iteration3_2_report.md) for verbatim transcripts, `scene_scale` analysis, and full methodology.
 
+### v3.3A Experiment: Optional 2D-Crop Fusion
+
+| Metric | Held-out 3DGS v3.2 → v3.3A | ScanNet val v3.2 → v3.3A |
+| :--- | :---: | :---: |
+| Grounding | `5.56%` → `22.22%` | `40.62%` → `50.00%` |
+| Raw distance MAE (lower is better) | `0.4991` → `0.6254` | `0.8833` → `1.0416` |
+| Nearest | `35.71%` → `50.00%` | `25.00%` → `40.62%` |
+| 8-octant exact | `5.56%` → `22.22%` | `25.00%` → `9.38%` |
+| Color | `37.50%` → `12.50%` | `62.50%` → `37.50%` |
+
+None of the gains is statistically significant on these small question sets, while distance error is measurably worse. The experiment also showed that **both v3.2 and v3.3A ignore the position token**: swapping positions between objects does not change the answer loss. Distance, nearest, and direction scores in the tables above should be read as learned averages rather than geometric reasoning. Fixing this is the recommended next step. [Full report](iteration3_3a_report.md) · [Chart](results/v3_3a_comparison.jpg)
+
 ### Key Findings & v3.3 Roadmap
 - **Unit-cube `[-1, 1]` normalization cured cross-domain scale overfitting:** Putting metric ScanNet and arbitrary-scale VGGT-1B (`10.8×` `scene_scale` span between `presello_room=0.6867` and `room_3dgs=7.4154`) on the same ruler cut held-out 3DGS raw distance MAE by **60.3%** (`1.2577 → 0.4991`, `≤0.5u 68.18%`, `≤1.0u 86.36%`) and set new ScanNet distance bests (`norm MAE 0.2711`, `raw MAE 0.8833`).
 - **250-room ScanNet scaling strongly lifted *in-domain* semantics:** Unseen ScanNet grounding surged **`15.62% → 40.62%`** (`fwd 10% → 15% → 50.0%`) and color surged **`9.38% → 40.62% → 62.50%`**, with bearing MAE improving to **`62.86°`**.
@@ -86,6 +100,7 @@ Trained live on Colab Pro (`NVIDIA L4`, `22.0 GB` VRAM) with **zero-API, zero-2D
 | [video_to_3d_and_spatial_reasoning.md](video_to_3d_and_spatial_reasoning.md) | Comparison of video-to-3DGS pipelines vs. native video/3D spatial reasoning models |
 | [overnight_report.md](overnight_report.md) | Iteration 1 report (v1 → v2 active spatial reasoning agent) |
 | [iteration2_report.md](iteration2_report.md) | Iteration 2 report (v2.1 RANSAC alignment, BEV de-overlap, house tour, orchard ripeness) |
+| [iteration3_3a_report.md](iteration3_3a_report.md) | Iteration 3.3A report (optional 2D-crop fusion, v3.2 vs. v3.3A, position-token finding) |
 | [iteration3_2_report.md](iteration3_2_report.md) | Iteration 3.2 report (unit-cube `[-1, 1]` normalization, 250-room ScanNet scaling, 3-way v3.0/v3.1/v3.2 benchmark) |
 | [iteration3_1_report.md](iteration3_1_report.md) | Iteration 3.1 report (controlled A/B: 2-token disentangled projector + tight FlashSplat masks vs. v3.0) |
 | [iteration3_report.md](iteration3_report.md) | Iteration 3 report (v3.0 native 3DGS-LLM live training, zero-API benchmark, and v3.1 roadmap) |

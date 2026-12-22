@@ -174,6 +174,7 @@ def parse_scannet_scene(
                 "color_name": dominant_color_name_from_rgb(float(cstats[0]), float(cstats[1]), float(cstats[2])),
                 "domain": "indoor",
                 "num_pts": int(len(vidx)),
+                "raw_indices": vidx,
             })
 
         if len(objs) < 3:
@@ -240,6 +241,7 @@ def build_scene_from_spheres(
             "color_name": spec.get("color_name") or dominant_color_name_from_rgb(float(cstats[0]), float(cstats[1]), float(cstats[2])),
             "domain": domain,
             "num_pts": int(sel.sum()),
+            "raw_indices": np.nonzero(mask_op)[0][sel],
         }
         if domain == "orchard":
             item["ripeness"] = spec.get("ripeness") or grade_ripeness_from_stats(float(cstats[3]), float(cstats[4]), 0.0)
@@ -268,6 +270,7 @@ def build_scene_from_flashsplat_masks(
             "color_name": rec.get("color_name") or dominant_color_name_from_rgb(float(cstats[0]), float(cstats[1]), float(cstats[2])),
             "domain": domain,
             "num_pts": int(rec["num_pts"]),
+            "raw_indices": np.asarray(rec["raw_indices"]),
             "mean_purity": float(rec.get("mean_purity", 1.0)),
             "mask_source": "flashsplat",
         })
@@ -349,6 +352,7 @@ def build_real_and_orchard_3dgs_scenes(flashsplat_masks_path: str = "") -> tuple
                     "ripeness": rip,
                     "domain": "orchard",
                     "num_pts": int(len(pts_a)),
+                    "raw_indices": ob["raw_indices"],
                 })
             train_3dgs.append({"scene_id": f"orchard_color_aug_{aug_i}", "domain": "orchard", "augmented": True, "objects": aug_objs})
 
