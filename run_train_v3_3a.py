@@ -8,7 +8,7 @@ v3.4 position-token repair (both off by default, which reproduces v3.3):
   --projector_fp32   keep projector weights and optimizer state in fp32; tokens become bf16 only at injection
   --lambda_coord X   add X * MSE(coordinates read back from <|obj_pos|>, true normalized geometry)
 """
-import argparse, json, math, os, random, sys, time
+import argparse, json, math, os, random, shutil, sys, time
 from pathlib import Path
 import torch
 from torch.utils.data import Dataset, DataLoader
@@ -86,6 +86,21 @@ def position_report(projector, pos_enc, coord_head, packed, scene_ids, device):
     return out
 
 
+def trainable_state(llm):
+    return {n: p.detach().cpu() for n, p in llm.named_parameters() if p.requires_grad}
+
+
+def save_resume(path, mirror, state):
+    """Write to a temporary name first, so an interrupted save never replaces a good one."""
+    for i, target in enumerate(t for t in (path, mirror) if t):
+        Path(target).parent.mkdir(parents=True, exist_ok=True)
+        if i == 0:
+            torch.save(state, target + ".tmp")
+        else:
+            shutil.copyfile(path, target + ".tmp")
+        os.replace(target + ".tmp", target)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", type=int, required=True)
@@ -106,6 +121,9 @@ def main():
     ap.add_argument("--coord_head", choices=["linear", "bounded"], default="bounded")
     ap.add_argument("--coord_gain", type=float, default=2.0, help="Fixed gain of the bounded coordinate head")
     ap.add_argument("--tag", default="", help="Version name for logs and config; default is v3.4 with the repair on, else v3.3A")
+    ap.add_argument("--save_every", type=int, default=0, help="Save everything needed to continue every N steps (0 = off)")
+    ap.add_argument("--resume_mirror", default="", help="Second copy of the resume file, e.g. on Drive, in case the machine is lost")
+    ap.add_argument("--resume", default="", help="Continue from this resume file; all other flags must match the interrupted run")
     args = ap.parse_args()
     v34 = args.projector_fp32 or args.lambda_coord > 0
     tag = args.tag or ("v3.4" if v34 else "v3.3A")
@@ -194,8 +212,31 @@ def main():
         "d_llm": d_llm,
     }
 
+    skip = -1
+    if args.resume:
+        rs = torch.load(args.resume, map_location="cpu", weights_only=False)
+        same = {k: v for k, v in vars(args).items() if k not in ("resume", "resume_mirror", "save_every", "ckpt_dir")}
+        assert rs["args"] == same, f"Flags differ from the interrupted run: {rs['args']} vs {same}"
+        assert args.epochs == 1, "Resume supports one epoch"
+        projector.load_state_dict(rs["projector"]); opt.load_state_dict(rs["opt"]); sched.load_state_dict(rs["sched"])
+        missing = set(rs["llm"]) ^ set(trainable_state(llm))
+        assert not missing, f"Adapter weights do not match: {sorted(missing)[:3]}"
+        llm.load_state_dict(rs["llm"], strict=False)
+        if coord_head is not None:
+            coord_head.load_state_dict(rs["coord_head"])
+        opt_step, skip, loss_log, spread_log = rs["opt_step"], rs["batch"], rs["loss_log"], rs["spread_log"]
+        running_sum, running_n, running_coord = rs["running"]
+        t0 = time.time() - rs["elapsed"]
+        print(f"[{tag} Stage {args.stage}] resuming after step {opt_step} from {args.resume}")
+
     for ep in range(args.epochs):
         for bi, (ids, lbls, attn, sem_l, geo_l) in enumerate(dl):
+            if bi <= skip:  # replay finished batches without training, so data order and augmentation stay identical
+                if bi == skip:
+                    torch.cuda.set_rng_state_all(rs["cuda_rng"])
+                    assert torch.equal(torch.get_rng_state(), rs["cpu_rng"]), "Replayed data does not match the interrupted run"
+                    del rs
+                continue
             ids, lbls, attn = ids.to(device), lbls.to(device), attn.to(device)
             text_emb = embed_fn(ids)
             sem_list, pos_list = [], []
@@ -238,6 +279,14 @@ def main():
                         print(f"[{tag} Stage {args.stage}] position tokens at step {opt_step}: {spread_log[-1]}")
                 if args.stage == 2 and opt_step in (250, 500):
                     save_v3_checkpoint(f"{args.ckpt_dir}/stage2_step{opt_step}", projector, llm, {**base_meta, "stage": 2, "step": opt_step})
+                if args.save_every > 0 and opt_step % args.save_every == 0 and opt_step < total_steps:
+                    save_resume(f"{args.ckpt_dir}/resume_stage{args.stage}.pt", args.resume_mirror, {
+                        "args": {k: v for k, v in vars(args).items() if k not in ("resume", "resume_mirror", "save_every", "ckpt_dir")},
+                        "projector": projector.state_dict(), "llm": trainable_state(llm), "coord_head": coord_head.state_dict() if coord_head is not None else None,
+                        "opt": opt.state_dict(), "sched": sched.state_dict(), "opt_step": opt_step, "batch": bi, "loss_log": loss_log, "spread_log": spread_log,
+                        "running": (running_sum, running_n, running_coord), "elapsed": time.time() - t0,
+                        "cpu_rng": torch.get_rng_state(), "cuda_rng": torch.cuda.get_rng_state_all()})
+                    print(f"[{tag} Stage {args.stage}] resume point saved at step {opt_step}", flush=True)
                 if args.max_steps > 0 and opt_step >= args.max_steps:
                     stop_early = True; break
         if stop_early:
