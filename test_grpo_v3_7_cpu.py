@@ -404,13 +404,13 @@ def test_run_trains_and_saves_in_v3_6_format(tiny, scripted, full_run):
     assert lora and any(v.abs().sum() > 0 for v in lora)  # LoRA B starts at zero
     assert [x["step"] for x in cfg["dev_log"]] == [0, 2, 4] and len(cfg["grpo_log"]) == 4
     assert cfg["dev_log"][0]["dir_consistency"] == 1.0 and cfg["dev_log"][0]["perspective"] == pytest.approx(2.0)
-    assert any(x["coord_mse"] > 0 for x in cfg["grpo_log"]) and any(x["cut_off"] > 0 for x in cfg["grpo_log"])
+    assert any(x["coord_mse"] for x in cfg["grpo_log"]) and any(x["cut_off"] > 0 for x in cfg["grpo_log"])
 
 
 def test_resume_gives_exactly_the_same_weights(tiny, scripted, full_run, tmp_path, monkeypatch):
     """Kill the run right after its step-2 save, lose the machine, continue from the mirror: bit-identical result."""
     import torch
-    mirror, real_save = tmp_path / "drive" / "resume_stage3.pt", scripted.save_resume
+    mirror, real_save = tmp_path / "drive" / "resume_stage3_grpo.pt", scripted.save_resume
 
     def save_then_die(*x):
         real_save(*x)
@@ -419,7 +419,7 @@ def test_resume_gives_exactly_the_same_weights(tiny, scripted, full_run, tmp_pat
     monkeypatch.setattr(scripted, "save_resume", save_then_die)
     with pytest.raises(KeyboardInterrupt):
         scripted.main(args_for(tiny, tmp_path / "lost", "--resume_mirror", str(mirror)))
-    assert (tmp_path / "lost" / "resume_stage3.pt").read_bytes() == mirror.read_bytes()
+    assert (tmp_path / "lost" / "resume_stage3_grpo.pt").read_bytes() == mirror.read_bytes()
     assert not list(tmp_path.rglob("*.tmp")) and not (tmp_path / "lost" / "stage3_grpo").exists()
     monkeypatch.setattr(scripted, "save_resume", real_save)
     scripted.main(args_for(tiny, tmp_path / "new", "--resume_from", str(mirror)))
@@ -429,6 +429,38 @@ def test_resume_gives_exactly_the_same_weights(tiny, scripted, full_run, tmp_pat
     assert log(full_run)["grpo_log"] == log(tmp_path / "new")["grpo_log"] and log(full_run)["dev_log"] == log(tmp_path / "new")["dev_log"]
     with pytest.raises(AssertionError, match="Settings differ.*lora_lr"):
         scripted.main(args_for(tiny, tmp_path / "x", "--resume_from", str(mirror), "--lora_lr", "1e-3"))
+
+
+def test_step_without_any_update_logs_no_coord_error(tiny, scripted, tmp_path, monkeypatch, capsys):
+    """If every answer in a group scores the same there is nothing to learn, so 0.0 would wrongly read as a perfect fit."""
+    sample = scripted.Policy.sample
+    monkeypatch.setattr(scripted.Policy, "sample", lambda self, rows, max_new, greedy=False: sample(self, rows, max_new, greedy=True))
+    scripted.main(args_for(tiny, tmp_path))
+    log = json.loads((tmp_path / "stage3_grpo" / "config.json").read_text())["grpo_log"]
+    assert [(x["active"], x["coord_mse"]) for x in log] == [(0, None)] * 4
+    assert "coord_mse=n/a" in capsys.readouterr().out
+    assert [scripted.window_mean([{"m": v} for v in vs], "m") for vs in ((None, 0.2, 0.4), (None,))] == ["0.300", "n/a"]
+
+
+def test_sweeps_in_one_folder_keep_separate_resume_files(tiny, scripted, tmp_path):
+    for name in ("lr_a", "lr_b"):
+        scripted.main(args_for(tiny, tmp_path, "--out_dir", str(tmp_path / name)))
+    assert sorted(p.name for p in tmp_path.glob("resume_*")) == ["resume_lr_a.pt", "resume_lr_b.pt"]
+
+
+def test_sampling_after_training_is_back_in_eval_mode(tiny):
+    import torch
+    import run_grpo_v3_7 as g
+    pol = g.Policy(str(tiny["ckpt"]), str(tiny["data"]), "cpu")
+    row = tiny["rows"][:1]
+    first = pol.sample(row, 8, greedy=True)
+    pol.train_mode()
+    assert pol.llm.training and pol.llm.is_gradient_checkpointing and not pol.llm.config.use_cache
+    pol.answer_logp(row, [first[0][0]]).sum().backward()
+    again = pol.sample(row, 8, greedy=True)
+    assert not any(m.training for m in pol.llm.modules()) and not pol.llm.is_gradient_checkpointing and pol.llm.config.use_cache
+    assert again == first
+    assert all(m.p == 0.0 for m in pol.llm.modules() if isinstance(m, torch.nn.Dropout))
 
 
 def test_failed_save_keeps_the_previous_file(tiny, tmp_path, monkeypatch):

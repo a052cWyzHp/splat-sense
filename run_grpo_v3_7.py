@@ -10,9 +10,10 @@ Same algorithm as run_grpo_v3_3b.py. What is new:
 
 Run it only after v3.6 passes the gates:
   C=/content/checkpoints_v3_7; D=/content/drive/MyDrive/spatial_3dgs_v3_7_checkpoints; mkdir -p $C $D
-  python run_grpo_v3_7.py --out_dir $C/stage3_grpo --save_every 50 --resume_mirror $D/resume_stage3.pt
+  python run_grpo_v3_7.py --out_dir $C/stage3_grpo --save_every 50 --resume_mirror $D/resume_stage3_grpo.pt
   cp -r $C/stage3_grpo $D/
-After a lost machine, repeat the command with --resume_from $D/resume_stage3.pt added.
+After a lost machine, repeat the command with --resume_from $D/resume_stage3_grpo.pt added.
+For sweeps, give each run its own --out_dir name and its own --resume_mirror file.
 Evaluate with: run_eval_v3_3a.py --ckpt_dir $C --subdir stage3_grpo --max_new_tokens 180
 """
 import argparse, hashlib, json, math, os, random, shutil, sys, time
@@ -108,6 +109,12 @@ def summarize(rows, scores, finished):
     return {k: round(sum(v) / len(v), 4) for k, v in by.items()}
 
 
+def window_mean(log, key):
+    """Average of a logged value over the steps that measured it."""
+    v = [x[key] for x in log if x[key] is not None]
+    return f"{sum(v) / len(v):.3f}" if v else "n/a"
+
+
 def evaluate(pol, rows, a, bs=24):
     """Greedy reward on held-back *training-scene* questions. The locked eval splits are never touched here."""
     smp = [s for i in range(0, len(rows), bs) for s in sample_capped(pol, rows[i:i + bs], a, greedy=True)]
@@ -147,7 +154,7 @@ def main(argv=None):
     cuda = a.device.startswith("cuda")
     random.seed(a.seed); torch.manual_seed(a.seed); torch.cuda.manual_seed_all(a.seed)
     vram = lambda: torch.cuda.max_memory_allocated() / 2**30 if cuda else 0.0
-    resume_path = f"{Path(a.out_dir).parent}/resume_stage3.pt"
+    resume_path = f"{Path(a.out_dir).parent}/resume_{Path(a.out_dir).name}.pt"  # named after the run, so sweeps do not collide
 
     pol = Policy(a.init_ckpt, a.dataset_dir, a.device)  # always loads the projector in fp32
     lam, head = load_coord_head(a.init_ckpt, pol.cfg, a.lambda_coord, pol.dev)
@@ -213,7 +220,7 @@ def main(argv=None):
         sc = [score_answer(r, t, f) for r, (_, t, f) in zip(ex, smp)]
         adv = [x for g in range(len(batch)) for x in group_advantages([s["total"] for s in sc[g * a.G:(g + 1) * a.G]])]
         keep = sorted((i for i, x in enumerate(adv) if x != 0.0), key=lambda i: len(smp[i][0]))  # similar lengths together: less padding
-        gn = cm = 0.0
+        gn, cm = 0.0, None  # None = the coordinate error was not measured in this step
         if keep:
             pol.train_mode()
             for k in range(0, len(keep), a.micro):
@@ -221,15 +228,15 @@ def main(argv=None):
                 lp = pol.answer_logp([ex[i] for i in ix], [smp[i][0] for i in ix])
                 (-(torch.tensor([adv[i] for i in ix], device=pol.dev) * lp).sum() / len(ex)).backward()
             if head is not None:
-                mse = coord_loss(pol, head, batch); (lam * mse).backward(); cm = float(mse.detach())
+                mse = coord_loss(pol, head, batch); (lam * mse).backward(); cm = round(float(mse.detach()), 6)
                 torch.nn.utils.clip_grad_norm_(head.parameters(), 1.0)
             gn = float(torch.nn.utils.clip_grad_norm_(pol.lora, 1.0)); torch.nn.utils.clip_grad_norm_(proj_params, 1.0)
             opt.step(); opt.zero_grad(set_to_none=True)
         sched.step()
-        log.append({"step": step, "active": len(keep), "grad_norm": round(gn, 3), "coord_mse": round(cm, 6), **summarize(ex, sc, [s[2] for s in smp])})
+        log.append({"step": step, "active": len(keep), "grad_norm": round(gn, 3), "coord_mse": cm, **summarize(ex, sc, [s[2] for s in smp])})
         if step == 1 or step % 10 == 0:
             w = log[-10:]; el = time.time() - t0
-            print(f"[GRPO] {step}/{a.steps} | " + " ".join(f"{k}={sum(x[k] for x in w) / len(w):.3f}" for k in w[-1] if k != "step")
+            print(f"[GRPO] {step}/{a.steps} | " + " ".join(f"{k}={window_mean(w, k)}" for k in w[-1] if k != "step")
                   + f" | vram={vram():.1f}GB | {el:.0f}s eta={el / step * (a.steps - step):.0f}s", flush=True)
         if step % a.eval_every == 0 or step == a.steps:
             dev_log.append({"step": step, **evaluate(pol, dev, a)}); print("DEV", dev_log[-1], flush=True)
