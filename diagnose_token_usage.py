@@ -26,10 +26,11 @@ def main():
     ap.add_argument("--ckpt_dir", required=True)
     ap.add_argument("--dataset_dir", default="/content/v3_3a_dataset")
     ap.add_argument("--n_train", type=int, default=240)
+    ap.add_argument("--subdir", default="stage2_final")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     dev, bf16 = torch.device("cuda"), torch.bfloat16
-    s2 = f"{a.ckpt_dir}/stage2_final"
+    s2 = f"{a.ckpt_dir}/{a.subdir}"
     llm, tok, sid, pid = setup_qwen3_4b(stage=1, adapter_dir=f"{s2}/lora_adapter")
     llm.gradient_checkpointing_disable(); llm.eval()
     proj, cfg = load_v3_projector(s2, device=dev, dtype=bf16); proj.eval()

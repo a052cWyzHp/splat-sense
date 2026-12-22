@@ -12,7 +12,7 @@ from torch.utils.data import Dataset, DataLoader
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from native_3dgs_llm import (
     DisentangledProjector3D, FourierPositionalEncoder3D,
-    CROP2D_ENCODER_ID, POS_INPUT_DIM, QWEN3_4B_HIDDEN_DIM,
+    CROP2D_ENCODER_ID, POS_INPUT_DIM,
     assert_zero_leakage, build_scene_prefix, build_semantic_input, semantic_input_dim, inject_3d_soft_tokens, rotate_geom_6d_z_yaw,
     save_v3_checkpoint, setup_qwen3_4b,
 )
@@ -76,6 +76,7 @@ def main():
     ap.add_argument("--enable_2d_fusion", action="store_true", help="Opt in to SigLIP2 crop fusion (off = strict pure 3D)")
     ap.add_argument("--aug_prob", type=float, default=0.0, help="Chance of using a 3DGS-style Uni3D variant per ScanNet train object")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--model_id", default="Qwen/Qwen3-4B", help="Any Qwen3 size, e.g. Qwen/Qwen3-0.6B for the small v3.3C student")
     args = ap.parse_args()
     random.seed(args.seed); torch.manual_seed(args.seed); torch.cuda.manual_seed_all(args.seed)
     d_sem = semantic_input_dim(args.enable_2d_fusion)
@@ -91,9 +92,10 @@ def main():
     out_dir = f"{args.ckpt_dir}/stage1" if args.stage == 1 else f"{args.ckpt_dir}/stage2_final"
 
     print(f"=== V3.3A STARTING STAGE {args.stage} === fusion_2d={args.enable_2d_fusion} d_sem_in={d_sem} aug_prob={args.aug_prob} jsonl={jsonl} bs={args.bs} ga={args.grad_accum} proj_lr={args.proj_lr} lora_lr={args.lora_lr}")
-    llm, tok, sem_tok_id, pos_tok_id = setup_qwen3_4b("Qwen/Qwen3-4B", stage=args.stage, lora_r=32, lora_alpha=64)
+    llm, tok, sem_tok_id, pos_tok_id = setup_qwen3_4b(args.model_id, stage=args.stage, lora_r=32, lora_alpha=64)
+    d_llm = int(llm.config.hidden_size)
     pos_enc = FourierPositionalEncoder3D().to(device)
-    projector = DisentangledProjector3D(d_sem, POS_INPUT_DIM, QWEN3_4B_HIDDEN_DIM, QWEN3_4B_HIDDEN_DIM).to(device, dtype=torch.bfloat16)
+    projector = DisentangledProjector3D(d_sem, POS_INPUT_DIM, d_llm, d_llm).to(device, dtype=torch.bfloat16)
     if args.stage == 2:
         s1_path = f"{args.ckpt_dir}/stage1/projector.pt"
         projector.load_state_dict(torch.load(s1_path, map_location="cpu", weights_only=True))
@@ -140,8 +142,8 @@ def main():
         "aug_prob": args.aug_prob,
         "seed": args.seed,
         "d_pos_in": POS_INPUT_DIM,
-        "d_hidden": QWEN3_4B_HIDDEN_DIM,
-        "d_llm": QWEN3_4B_HIDDEN_DIM,
+        "d_hidden": d_llm,
+        "d_llm": d_llm,
     }
 
     for ep in range(args.epochs):
@@ -186,7 +188,7 @@ def main():
     cfg = {
         **base_meta,
         "stage": args.stage,
-        "model_id": "Qwen/Qwen3-4B",
+        "model_id": args.model_id,
         "lora_r": 32 if args.stage == 2 else 0,
         "lora_alpha": 64 if args.stage == 2 else 0,
         "trainable_sem_proj_params": n_sem,

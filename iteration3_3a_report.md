@@ -135,7 +135,7 @@ Other checks agree:
 - One training run per version, and v3.2 was unseeded, so run-to-run variation is unknown.
 - v3.3A changed the crop feature, the point augmentation and the seed together. The regressions cannot be pinned on one of them.
 - Held-out counts are small: 18 grounding and 8 color questions across two rooms.
-- [v3_3a_eval_results.json](results/v3_3a_eval_results.json) holds the aggregates parsed from the comparison run's printed output, because the Colab browser link dropped before the original file could be copied. The per-question answers are only on the Colab VM (`/content/v3_3a_eval_results.json`).
+- [v3_3a_eval_results.json](results/v3_3a_eval_results.json) holds all aggregates plus every per-question answer from both models.
 
 ## 8. Recommended next step (needs approval)
 

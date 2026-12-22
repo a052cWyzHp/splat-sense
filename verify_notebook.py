@@ -24,6 +24,11 @@ PY_MODULES = [
     WORKSPACE / "compare_v3_2_v3_3a.py",
     WORKSPACE / "test_v3_3a_gpu.py",
     WORKSPACE / "diagnose_token_usage.py",
+    WORKSPACE / "grpo_rewards.py",
+    WORKSPACE / "run_grpo_v3_3b.py",
+    WORKSPACE / "test_v3_3b_gpu.py",
+    WORKSPACE / "compare_sft_vs_grpo.py",
+    WORKSPACE / "speed_v3_3c.py",
 ]
 DOCS = [
     WORKSPACE / "research_findings.md",
@@ -35,6 +40,7 @@ DOCS = [
     WORKSPACE / "iteration3_1_report.md",
     WORKSPACE / "iteration3_2_report.md",
     WORKSPACE / "iteration3_3a_report.md",
+    WORKSPACE / "iteration3_3b_report.md",
     WORKSPACE / "AGENTS.md",
     WORKSPACE / "CLAUDE.md",
 ]
@@ -550,6 +556,36 @@ class TestAllDeliverables(unittest.TestCase):
         self.assertTrue(0.5 * len(xyz) < len(p) < len(xyz))
         self.assertLess(float(np.abs(p).max()), 1.25)
         self.assertTrue(0.0 <= float(c.min()) and float(c.max()) <= 1.0)
+
+    def test_v3_3b_grpo_rewards(self):
+        import sys
+        sys.path.insert(0, str(WORKSPACE))
+        from grpo_rewards import group_advantages, is_ambiguous, score_answer
+        dist = {"task": "distance", "question": "What is the 3D Euclidean distance between [2] and [0]?", "meta": {"i": 2, "j": 0, "distance": 0.90}}
+        ans = "Distance from [2] (chair) to [0] (bed) is {} units."
+        near, edge, far = (score_answer(dist, ans.format(x))["total"] for x in ("0.90", "1.10", "1.90"))
+        self.assertAlmostEqual(near, 0.2 + 1.0 + 0.5)
+        self.assertAlmostEqual(edge, 0.2 + 0.15 / 0.35)
+        self.assertTrue(near > edge > far > 0.2)
+        # Broken format, wrong IDs, extra text, or an unfinished answer earn nothing at all
+        for bad in ("0.90 units", "Distance from [1] (chair) to [0] (bed) is 0.90 units.", ans.format("0.90") + " Or 1.20 units."):
+            self.assertEqual(score_answer(dist, bad)["total"], 0.0)
+        self.assertEqual(score_answer(dist, ans.format("0.90"), finished=False)["total"], 0.0)
+        persp = {"task": "perspective", "question": "", "meta": {"tgt": 3, "octant": "front-left"}}
+        say = "[3] (lamp) is {} (12 o'clock, bearing +1.0 deg)."
+        got = [score_answer(persp, say.format(o))["task"] for o in ("front-left", "directly in front", "directly to the left", "front-right")]
+        self.assertEqual(got, [1.0, 0.5, 0.5, 0.0])
+        near_q = {"task": "nearest", "question": "Which is closer to [4]: [1] or [7]?", "meta": {"query_id": 4, "target_id": 7}}
+        self.assertEqual(score_answer(near_q, "[7] (desk) is closer to [4] at 0.30 units (vs 0.90).")["task"], 1.0)
+        self.assertEqual(score_answer(near_q, "[1] (desk) is closer to [4] at 0.30 units (vs 0.90).")["task"], 0.0)
+        self.assertEqual(score_answer(near_q, "[2] (desk) is closer to [4] at 0.30 units (vs 0.90).")["total"], 0.0)
+        find = {"task": "grounding", "question": "Which object ID corresponds to the chair?", "meta": {"obj_id": 1, "label": "chair"}}
+        self.assertEqual(score_answer(find, "The chair is [1] at (0.10, -0.20, 0.00).")["task"], 1.0)
+        self.assertTrue(is_ambiguous(find, ["bed", "chair", "chair"]))
+        self.assertFalse(is_ambiguous(find, ["bed", "chair"]))
+        self.assertEqual(group_advantages([0.5] * 4), [0.0] * 4)
+        adv = group_advantages([1.2, 0.2, 0.2, 0.2])
+        self.assertTrue(adv[0] > 0 > adv[1] and abs(sum(adv)) < 1e-9)
 
 
 if __name__ == "__main__":

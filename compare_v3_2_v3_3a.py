@@ -72,10 +72,10 @@ def pred_spread(recs: list[dict]) -> dict:
             "corr": round(float(np.corrcoef(p, g)[0, 1]), 3) if np.std(p) > 0 else None}
 
 
-def table(cmp: dict) -> str:
+def table(cmp: dict, names: tuple[str, str] = ("v3.2", "v3.3A")) -> str:
     L = []
     for sp, name in SPLITS.items():
-        L += [f"\n**{name}**\n", "| Metric | n | v3.2 | v3.3A | Change | Fixed / broken | p |", "| :--- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+        L += [f"\n**{name}**\n", f"| Metric | n | {names[0]} | {names[1]} | Change | Fixed / broken | p |", "| :--- | ---: | ---: | ---: | ---: | ---: | ---: |"]
         for k, r in cmp[sp].items():
             if "mcnemar_p" in r:
                 L.append(f"| {r['label']} | {r['n']} | {100*r['v3_2']:.2f}% | {100*r['v3_3a']:.2f}% | {100*(r['v3_3a']-r['v3_2']):+.2f} pp | {r['fixed']} / {r['broken']} | {r['mcnemar_p']:.3f} |")
@@ -84,12 +84,14 @@ def table(cmp: dict) -> str:
     return "\n".join(L)
 
 
-def chart(cmp: dict, diag: dict, path: str) -> None:
+def chart(cmp: dict, diag: dict, path: str, names: tuple[str, str] = ("v3.2 (pure 3D)", "v3.3A (3D + 2D crop)"),
+          colors: tuple[str, str] = ("#257de0", "#f47230"), title: str = "Splat-Sense v3.2 vs. v3.3A on the same locked questions",
+          note: str = "Swapping position tokens between objects leaves\nthe loss unchanged: both models ignore them.") -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    ink, ink2, grid, cols = "#191919", "#666666", "#e6e6e6", {"v3_2": "#257de0", "v3_3a": "#f47230"}
-    names = {"v3_2": "v3.2 (pure 3D)", "v3_3a": "v3.3A (3D + 2D crop)"}
+    ink, ink2, grid, cols = "#191919", "#666666", "#e6e6e6", dict(zip(("v3_2", "v3_3a"), colors))
+    names = dict(zip(("v3_2", "v3_3a"), names))
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "text.color": ink, "axes.labelcolor": ink2, "xtick.color": ink2, "ytick.color": ink2})
     fig = plt.figure(figsize=(15, 9.4), dpi=150, facecolor="white")
     gs = fig.add_gridspec(2, 2, height_ratios=[1.25, 1], hspace=0.42, wspace=0.13, left=0.05, right=0.985, top=0.86, bottom=0.06)
@@ -131,9 +133,9 @@ def chart(cmp: dict, diag: dict, path: str) -> None:
             y = diag[v]["val_scannet"][c]["ALL"]
             ax.bar(i + off, y, 0.27, color=cols[v], lw=0); ax.text(i + off, y + 0.015, f"{y:.2f}", ha="center", va="bottom", fontsize=9, color=ink)
     ax.set_xticks(range(3), [c[1] for c in conds], fontsize=9); ax.set_ylim(0, 1.2)
-    ax.text(-0.29, 0.7, "Swapping position tokens between objects leaves\nthe loss unchanged: both models ignore them.", fontsize=10, color=ink2, ha="left", va="bottom")
+    ax.text(-0.29, 0.7, note, fontsize=10, color=ink2, ha="left", va="bottom")
 
-    fig.text(0.05, 0.955, "Splat-Sense v3.2 vs. v3.3A on the same locked questions", fontsize=16, fontweight="bold", color=ink)
+    fig.text(0.05, 0.955, title, fontsize=16, fontweight="bold", color=ink)
     fig.text(0.05, 0.925, "Zero external API calls. Gray whiskers are 95% confidence intervals; small question counts make most of them wide.", fontsize=10.5, color=ink2)
     fig.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=cols[k]) for k in cols], labels=[names[k] for k in cols], loc="upper right", bbox_to_anchor=(0.985, 0.975), ncol=2, frameon=False, fontsize=11)
     fig.savefig(path, dpi=150, facecolor="white", pil_kwargs={"quality": 90}); plt.close(fig)

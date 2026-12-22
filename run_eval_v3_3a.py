@@ -357,7 +357,7 @@ def extract_appleb_clusters_3d(ply_path: str = "/content/appleB.ply") -> dict[st
     return {"scene_id": "appleB_unseen", "domain": "orchard", "objects": objs, "scene_scale": float(s_scale)}
 
 
-def run_eval_trained(ckpt_dir: str, dataset_dir: str, out_path: str, crop_ablation: str = "none") -> None:
+def run_eval_trained(ckpt_dir: str, dataset_dir: str, out_path: str, crop_ablation: str = "none", subdir: str = "stage2_final") -> None:
     import numpy as np
     import torch
     from native_3dgs_llm import (
@@ -372,7 +372,7 @@ def run_eval_trained(ckpt_dir: str, dataset_dir: str, out_path: str, crop_ablati
         setup_qwen3_4b,
     )
 
-    ckpt_cfg = json.loads(Path(f"{ckpt_dir}/stage2_final/config.json").read_text())
+    ckpt_cfg = json.loads(Path(f"{ckpt_dir}/{subdir}/config.json").read_text())
     use_2d = bool(ckpt_cfg.get("use_2d_crop_fusion", False))
     assert use_2d or crop_ablation == "none", "Crop ablations only apply to fused checkpoints"
     safety = enforce_zero_api(0, use_2d)
@@ -406,7 +406,7 @@ def run_eval_trained(ckpt_dir: str, dataset_dir: str, out_path: str, crop_ablati
     torch.cuda.reset_peak_memory_stats()
 
     t_load0 = time.time()
-    s2_dir = f"{ckpt_dir}/stage2_final"
+    s2_dir = f"{ckpt_dir}/{subdir}"
     llm, tok, sem_tok_id, pos_tok_id = setup_qwen3_4b("Qwen/Qwen3-4B", stage=1, adapter_dir=f"{s2_dir}/lora_adapter")
     projector, cfg = load_v3_projector(s2_dir, device=device, dtype=torch.bfloat16)
     print(f"Reloaded checkpoint from {s2_dir} | fusion_2d={use_2d} | crop_ablation={crop_ablation} | step={cfg.get('total_opt_steps')} | peak_train_vram={cfg.get('peak_vram_gb')}GB")
@@ -553,8 +553,9 @@ def main() -> None:
     ap.add_argument("--dataset_dir", default="/content/v3_3a_dataset")
     ap.add_argument("--out", default="/content/eval_v3_3a_trained.json")
     ap.add_argument("--crop_ablation", choices=["none", "zero"], default="none", help="zero = blank the crop vector to measure how much the model relies on it")
+    ap.add_argument("--subdir", default="stage2_final", help="Checkpoint folder inside --ckpt_dir")
     args = ap.parse_args()
-    run_eval_trained(args.ckpt_dir, args.dataset_dir, args.out, args.crop_ablation)
+    run_eval_trained(args.ckpt_dir, args.dataset_dir, args.out, args.crop_ablation, args.subdir)
 
 
 if __name__ == "__main__":

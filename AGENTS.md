@@ -10,7 +10,24 @@ Build a **native 3D spatial reasoning modality** inside open-weight `Qwen/Qwen3-
 
 ---
 
-## Latest Experiment (`v3.3A`, complete, awaiting user review)
+## Latest Experiment (`v3.3B` GRPO, complete)
+
+GRPO from the v3.3A checkpoint with deterministic Python rewards (`grpo_rewards.py`, `run_grpo_v3_3b.py`). Full write-up: `iteration3_3b_report.md`. **Distance error fell, but only because the typical guess moved; the model still ignores `<|obj_pos|>`.**
+
+| Metric | Held-out 3DGS v3.3A → v3.3B | ScanNet val v3.3A → v3.3B |
+| :--- | ---: | ---: |
+| Grounding | `22.22%` → `22.22%` | `50.00%` → `50.00%` |
+| Norm dist MAE | `0.5918` → `0.3974` | `0.3391` → `0.2897` |
+| Nearest | `50.00%` → `50.00%` | `40.62%` → `40.62%` |
+| 8-octant exact (`±45°`) | `22.22%` (`38.89%`) → `5.56%` (`66.67%`) | `9.38%` (`65.62%`) → `25.00%` (`53.12%`) |
+| Color | `12.50%` → `12.50%` | `37.50%` → `31.25%` |
+
+- Shuffling v3.3B's held-out distance answers between questions gives the same error (`0.3987` vs. `0.3974`), so they are guesses.
+- v3.3B answers "directly in front" to all 50 direction questions.
+
+---
+
+## Earlier Experiment (`v3.3A`, complete)
 
 Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/siglip2-base-patch16-224` and joined to `<|obj_sem|>` (`1030-d → 1798-d`). Toggle `USE_2D_CROP_FUSION` (library default `False` = pure 3D, `renders_2d_count = 0`). Full write-up: `iteration3_3a_report.md`. **It is not a clear win, so `v3.2.0` remains the reference model.**
 
@@ -74,13 +91,16 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 | `run_train_v3_3a.py` / `run_eval_v3_3a.py` | v3.3A two-stage trainer / zero-API evaluator (reads fusion mode from the checkpoint config) |
 | `compare_v3_2_v3_3a.py` | Paired v3.2 vs. v3.3A comparison, significance tests, and chart |
 | `diagnose_token_usage.py` | Token-swap test: does the LLM actually read `<\|obj_sem\|>` and `<\|obj_pos\|>`? |
+| `grpo_rewards.py` / `run_grpo_v3_3b.py` | v3.3B deterministic rewards (pure Python) / GRPO trainer |
+| `compare_sft_vs_grpo.py` | Paired SFT vs. SFT+GRPO comparison, guess check, and chart |
+| `test_v3_3b_gpu.py` | Live GPU checks for the GRPO trainer |
 | `test_v3_3a_gpu.py` | Live GPU unit test (non-zero gradients, `0.0` reload difference) |
 | `train_native_3dgs_llm.ipynb` | Two-stage Colab Pro `L4` trainer (Stage 1 projector-only, Stage 2 projector + `Qwen3-4B` QLoRA) |
 | `eval_native_3dgs_llm.ipynb` | Zero-API, zero-2D-render evaluator producing merged JSON & 3-way comparison chart |
 | `spatial_3dgs_v2_reasoning.ipynb` | v2.1 active 3D spatial reasoning agent (RANSAC floor alignment, BEV de-overlap, deterministic 3D math, `orchard_farm` mode, `viser`) |
 | `video_to_3dgs_colab.ipynb` | Video-to-3DGS builder (`VGGT-1B + gsplat` pose-free / `COLMAP + gsplat`, blur rejection) |
 | `spatial_3dgs_prototype.ipynb` | v1 multi-view 3DGS + SAM 2.1 + FlashSplat lookup prototype |
-| `verify_notebook.py` | Pure-Python portable verification suite (22 tests: AST, JSON, 3D math, unit-cube bounds, leakage guard, doc placeholder checks) |
+| `verify_notebook.py` | Pure-Python portable verification suite (23 tests: AST, JSON, 3D math, unit-cube bounds, leakage guard, doc placeholder checks) |
 | `README.md` | Public overview, Colab badges, visual highlights, 3-way tables, credits |
 | `COLAB_GUIDE.md` | Colab Pro setup, backends, and troubleshooting |
 | `research_findings.md` | Foundational 3D grounding, language fields, and 3D MLLM literature survey |
@@ -91,6 +111,7 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 | `iteration3_1_report.md` | Iteration 3.1 report (2-token projector + FlashSplat controlled A/B) |
 | `iteration3_2_report.md` | Iteration 3.2 report (unit-cube normalization + 250-room ScanNet scaling + 3-way benchmark) |
 | `iteration3_3a_report.md` | Iteration 3.3A report (2D-crop fusion, v3.2 vs. v3.3A, position-token finding) |
+| `iteration3_3b_report.md` | Iteration 3.3B report (GRPO, SFT vs. SFT+GRPO, guess check) |
 | `results/` | Committed charts & eval JSONs (`v3_eval_results.json`, `v3_1_eval_results.json`, `v3_2_eval_results.json`, `v3_3a_eval_results.json`, `v3_2_comparison.jpg`, `v3_3a_comparison.jpg`, etc.) |
 
 ---
@@ -122,24 +143,22 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 
 ## Active Handoff State
 
-- **Handoff Direction:** Claude Code (`v3.3A` complete) → **User review**, then whichever agent continues
+- **Handoff Direction:** Claude Code (`v3.3A` and `v3.3B` complete) → **Claude Code (`v3.3C` in progress)**
 - **Timestamp:** `2026-12-22` (local, UTC+8)
 - **(a) Completed in This Session:**
-  - Phase 3.3A only: crop extraction (`4,533` crops), GPU unit test, Stage 1 (`375` steps, loss `0.6399`), Stage 2 (`1,000` steps, loss `0.3237`), zero-API evaluation, crop-blank test, and token-swap test.
-  - Re-ran the v3.2 checkpoint with the new evaluator: every published metric reproduced exactly, apart from latency.
-  - Wrote `iteration3_3a_report.md`, `results/v3_3a_comparison.jpg`, and `results/v3_3a_eval_results.json`.
+  - **v3.3A** (2D-crop fusion): trained, evaluated, reported in `iteration3_3a_report.md`.
+  - **v3.3B** (GRPO, `300` steps from v3.3A): trained, evaluated, reported in `iteration3_3b_report.md`.
+  - User approved 3.3B and 3.3C on `2026-12-22`.
 - **(b) Latest Commit / Tag & Checkpoints:**
-  - **Code:** the v3.3A commit at the tip of `main` (no new tag; the latest tag is `v3.2.0`).
-  - **v3.3A checkpoint:** `/content/checkpoints_v3_3a/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_3a_checkpoints/stage2_final/`.
-  - **v3.2 checkpoint (reference):** `/content/checkpoints_v3_2/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_2_checkpoints/stage2_final/`.
-  - **Datasets on Colab:** `/content/v3_3a_dataset/` (adds crop features; question files identical to v3.2) and `/content/v3_2_dataset/`.
+  - **Code:** tip of `main` (latest tag is still `v3.2.0`).
+  - **v3.3B:** `/content/checkpoints_v3_3b/stage3_grpo/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_3b_checkpoints/stage3_grpo/`.
+  - **v3.3A:** `/content/checkpoints_v3_3a/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_3a_checkpoints/` (also holds the dataset with crop features, scripts, and raw results).
+  - **v3.2:** `/content/checkpoints_v3_2/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_2_checkpoints/stage2_final/`.
 - **(c) Known Issues / Open Findings:**
-  - **The position token is ignored by v3.2 and v3.3A.** Position tokens of different objects are nearly identical after Stage 1 (spread about `0.13` of token size vs. `0.98` untrained and `0.45` in v3.1). Suspected but untested cause: `bf16` projector weights plus no loss that keeps the tokens distinct.
-  - The held-out grounding rise cannot be credited to the crop: blanking the crop also scores `22.22%`. On ScanNet val, blanking it halves grounding (`50.00% → 25.00%`).
-  - v3.3A changed crop fusion, light point augmentation, and the seed together, with one run each, so the distance and color regressions have no isolated cause.
+  - **The position token is ignored by v3.2, v3.3A, and v3.3B.** Position tokens of different objects are nearly identical after Stage 1 (spread about `0.13` of token size vs. `0.98` untrained). Suspected but untested cause: `bf16` projector weights plus no loss that keeps the tokens distinct. GRPO did not fix it.
+  - Color is worse in v3.3A and v3.3B than in v3.2 (ScanNet `62.50%` → `37.50%` → `31.25%`); the cause has not been isolated.
   - 4 of the 8 held-out objects have labels that never appear in training.
-  - The `colab-mcp` browser link dropped at the end of the session. Per-question v3.3A answers are only on the VM: copy `/content/v3_3a_eval_results.json`, `/content/eval_v3_3a_trained.json`, and `/content/eval_v3_3a_zerocrop.json` before the VM is recycled. The committed JSON holds the aggregates.
-- **(d) Exact Next Task (do not start without the user's go-ahead):**
-  1. **Recommended first: fix the position token.** Keep projector weights in `fp32`, add a small auxiliary loss that recovers each object's coordinates from `<|obj_pos|>`, retrain, and accept the result only if `diagnose_token_usage.py` shows a clear loss increase when positions are swapped.
-  2. **Then Phase 3.3B (GRPO, deterministic Python rewards).** Running it before step 1 would mostly reward better guessing.
-  3. **Then Phase 3.3C** (isolated SceneSplat compatibility check, latency work).
+  - `colab-mcp` closes its socket if one cell prints more than about 1 MB. Keep single outputs under 500 KB. If the link drops, call `open_colab_browser_connection` again; the VM keeps running.
+- **(d) Exact Next Task:**
+  1. Finish **Phase 3.3C** (SceneSplat compatibility check and latency benchmark).
+  2. **Then fix the position token** (needs the user's go-ahead): `fp32` projector weights plus a small auxiliary loss that recovers coordinates from `<|obj_pos|>`. Accept it only if `diagnose_token_usage.py` shows a clear loss increase when positions are swapped, then rerun GRPO.

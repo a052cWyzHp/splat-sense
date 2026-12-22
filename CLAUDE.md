@@ -4,7 +4,7 @@ Before making any edits or running any commands:
 
 1. **Read [`AGENTS.md`](AGENTS.md) first** — it is the shared source of truth for architecture, dataset splits, hard constraints, privacy rules, cross-agent handoff protocol, and the current `## Active Handoff State`.
 2. **Read [`iteration3_2_report.md`](iteration3_2_report.md) second** — it contains the verified `v3.2.0` metrics, `scene_scale` ruler analysis, verbatim transcripts, and exact diagnosis of what to fix next.
-3. **Read [`iteration3_3a_report.md`](iteration3_3a_report.md) third** — it contains the v3.3A results and the finding that the position token is ignored.
+3. **Read [`iteration3_3a_report.md`](iteration3_3a_report.md) third** — it contains the v3.3A results and the finding that the position token is ignored. Then read [`iteration3_3b_report.md`](iteration3_3b_report.md) for the GRPO results.
 
 ## Execution Environment
 
