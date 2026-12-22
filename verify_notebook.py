@@ -40,6 +40,8 @@ PY_MODULES = [
     WORKSPACE / "dev_check_v3_5.py",
     WORKSPACE / "gates_v3_5.py",
     WORKSPACE / "compare_v3_5.py",
+    WORKSPACE / "run_grpo_v3_7.py",
+    WORKSPACE / "test_grpo_v3_7_cpu.py",
 ]
 DOCS = [
     WORKSPACE / "research_findings.md",
