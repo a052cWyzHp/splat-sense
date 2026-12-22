@@ -577,6 +577,32 @@ try:
         def forward(self, sem_x: torch.Tensor, pos_x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
             return self.sem_proj(sem_x), self.pos_proj(pos_x)
 
+    class CoordinateRecoveryHead(nn.Module):
+        """v3.4 training-only helper: read normalized [cx, cy, cz, ex, ey, ez] back from one projected <|obj_pos|> token.
+
+        kind="linear" is a plain linear layer. It can satisfy the loss by amplifying tiny token differences.
+        kind="bounded" looks only at the token's direction and has a fixed maximum gain, so the loss can fall
+        only if the tokens themselves differ between objects.
+        """
+
+        def __init__(self, d_llm: int, kind: str = "bounded", gain: float = 2.0):
+            super().__init__()
+            if kind not in ("linear", "bounded"):
+                raise ValueError(f"unknown coordinate head: {kind}")
+            self.kind, self.gain = kind, float(gain)
+            self.out = nn.Linear(d_llm, GEOM_RAW_DIM)
+
+        def forward(self, pos_tokens: torch.Tensor) -> torch.Tensor:
+            x = pos_tokens.to(self.out.weight.dtype)
+            if self.kind == "linear":
+                return self.out(x)
+            return self.gain * F.linear(F.normalize(x, dim=-1), F.normalize(self.out.weight, dim=-1)) + self.out.bias
+
+    def position_token_spread(pos_tokens: torch.Tensor) -> float:
+        """How much one scene's <|obj_pos|> tokens differ: mean distance from their average, as a share of mean token size."""
+        p = pos_tokens.detach().float()
+        return float((p - p.mean(0)).norm(dim=-1).mean() / p.norm(dim=-1).mean())
+
     def build_semantic_input(
         uni3d: torch.Tensor,
         color_6d: torch.Tensor,
@@ -694,8 +720,9 @@ try:
     def load_v3_projector(
         ckpt_dir: str | Path,
         device: str | torch.device = "cuda",
-        dtype: torch.dtype = torch.bfloat16,
+        dtype: Optional[torch.dtype] = None,
     ) -> tuple[nn.Module, dict]:
+        """Rebuild the projector. dtype=None uses the precision it was trained in (config "projector_dtype", bf16 before v3.4)."""
         p = Path(ckpt_dir)
         cfg = json.loads((p / "config.json").read_text(encoding="utf-8")) if (p / "config.json").exists() else {}
         if cfg.get("projector_type") == "disentangled_2tok":
@@ -713,6 +740,8 @@ try:
             )
         sd = torch.load(p / "projector.pt", map_location="cpu", weights_only=True)
         proj.load_state_dict(sd, strict=True)
+        if dtype is None:
+            dtype = torch.float32 if cfg.get("projector_dtype") == "fp32" else torch.bfloat16
         return proj.to(device=device, dtype=dtype), cfg
 
 except ImportError:

@@ -32,6 +32,10 @@ PY_MODULES = [
     WORKSPACE / "quantize_w4_v3_3c.py",
     WORKSPACE / "plot_speed_v3_3c.py",
     WORKSPACE / "scenesplat_check_v3_3c.py",
+    WORKSPACE / "gates_v3_4.py",
+    WORKSPACE / "compare_v3_4.py",
+    WORKSPACE / "probe_direction_v3_4.py",
+    WORKSPACE / "test_v3_4_gpu.py",
 ]
 DOCS = [
     WORKSPACE / "research_findings.md",
@@ -45,6 +49,7 @@ DOCS = [
     WORKSPACE / "iteration3_3a_report.md",
     WORKSPACE / "iteration3_3b_report.md",
     WORKSPACE / "iteration3_3c_report.md",
+    WORKSPACE / "iteration3_4_report.md",
     WORKSPACE / "AGENTS.md",
     WORKSPACE / "CLAUDE.md",
 ]
@@ -590,6 +595,35 @@ class TestAllDeliverables(unittest.TestCase):
         self.assertEqual(group_advantages([0.5] * 4), [0.0] * 4)
         adv = group_advantages([1.2, 0.2, 0.2, 0.2])
         self.assertTrue(adv[0] > 0 > adv[1] and abs(sum(adv)) < 1e-9)
+
+    def test_v3_4_gate_rules(self):
+        import sys
+        sys.path.insert(0, str(WORKSPACE))
+        from gates_v3_4 import direction_gate, distance_gate, swap_gate
+        octs = ["directly in front", "front-right", "directly to the left", "back-left"]
+        def recs(pred, dist):
+            r = [{"task": "perspective", "score": {"pred_oct": pred(i), "gt_oct": octs[i % 4], "correct": pred(i) == octs[i % 4], "adjacent_correct": pred(i) == octs[i % 4]}} for i in range(20)]
+            r += [{"task": "distance", "score": {"parsed": True, "pred_norm": dist(i), "gt_norm": 0.1 * i}} for i in range(20)]
+            return {"val_scannet": r, "heldout_3dgs": r}
+        good, stuck = recs(lambda i: octs[i % 4], lambda i: 0.1 * i + 0.05), recs(lambda i: octs[0], lambda i: 0.9)
+        nearly = recs(lambda i: octs[1] if i == 0 else octs[0], lambda i: 0.9)
+        self.assertTrue(direction_gate(good, 200)["pass"] and distance_gate(good, 200)["pass"])
+        self.assertFalse(direction_gate(stuck, 200)["pass"] or distance_gate(stuck, 200)["pass"])
+        self.assertFalse(direction_gate(nearly, 200)["pass"])  # one odd answer out of many is still a collapse
+        diag = lambda up: {"per_question": {s: {"task": ["distance"] * 50, "normal": [0.4] * 50, "pos_scrambled": [0.4 + up] * 50} for s in ("val_scannet", "heldout_3dgs")}}
+        self.assertTrue(swap_gate(diag(0.2))["pass"])
+        self.assertFalse(swap_gate(diag(0.1))["pass"])  # beats ScanNet val's bar but not the held-out one
+
+    def test_v3_4_results_and_safe_defaults(self):
+        r = json.loads((WORKSPACE / "results" / "v3_4_eval_results.json").read_text(encoding="utf-8"))
+        for k in ("v3_3c_eval", "v3_4_eval"):
+            self.assertEqual((r[k]["safety_post"]["openrouter_api_calls"], r[k]["safety_post"]["gemini_api_calls"]), (0, 0))
+        g = r["gates"]["v3_4"]
+        self.assertEqual([g[k]["pass"] for k in ("token_swap", "direction_collapse", "shuffled_distance")], [True, False, True])
+        cfg = r["v3_4_training"]["stage2"]
+        self.assertEqual((cfg["projector_dtype"], cfg["lambda_coord"], cfg["model_id"]), ("fp32", 10.0, "Qwen/Qwen3-0.6B"))
+        src = (WORKSPACE / "run_train_v3_3a.py").read_text(encoding="utf-8")
+        self.assertIn('"--lambda_coord", type=float, default=0.0', src)  # the old recipe stays the default
 
 
 if __name__ == "__main__":

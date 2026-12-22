@@ -3,6 +3,10 @@ run_train_v3_3a.py - Two-stage trainer (Stage 1 projector-only, Stage 2 projecto
 
 Same schedule as v3.2. --enable_2d_fusion adds the SigLIP2 crop vector to <|obj_sem|> (1030 -> 1798 dims);
 without it the script trains the strict pure-3D model.
+
+v3.4 position-token repair (both off by default, which reproduces v3.3):
+  --projector_fp32   keep projector weights and optimizer state in fp32; tokens become bf16 only at injection
+  --lambda_coord X   add X * MSE(coordinates read back from <|obj_pos|>, true normalized geometry)
 """
 import argparse, json, math, os, random, sys, time
 from pathlib import Path
@@ -11,10 +15,10 @@ from torch.utils.data import Dataset, DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from native_3dgs_llm import (
-    DisentangledProjector3D, FourierPositionalEncoder3D,
+    CoordinateRecoveryHead, DisentangledProjector3D, FourierPositionalEncoder3D,
     CROP2D_ENCODER_ID, POS_INPUT_DIM,
     assert_zero_leakage, build_scene_prefix, build_semantic_input, semantic_input_dim, inject_3d_soft_tokens, rotate_geom_6d_z_yaw,
-    save_v3_checkpoint, setup_qwen3_4b,
+    position_token_spread, save_v3_checkpoint, setup_qwen3_4b,
 )
 
 class Native3DQADataset(Dataset):
@@ -62,6 +66,26 @@ def collate_3d(batch, pad_id: int):
         sem_l.append(x); geo_l.append(g)
     return ids, lbls, attn, sem_l, geo_l
 
+@torch.no_grad()
+def position_report(projector, pos_enc, coord_head, packed, scene_ids, device):
+    """Position-token spread and (if a head exists) coordinate R^2 over whole scenes. Measurement only, never trained on."""
+    dt, sp, pred, gt = next(projector.parameters()).dtype, [], [], []
+    for sid in scene_ids:
+        g = packed[sid]["geom_6d"].to(device).float()
+        if len(g) < 3:
+            continue
+        p = projector.pos_proj(pos_enc(g).to(dt))
+        sp.append(position_token_spread(p))
+        if coord_head is not None:
+            pred.append(coord_head(p)); gt.append(g)
+    out = {"scenes": len(sp), "spread": round(sum(sp) / len(sp), 4)}
+    if gt:
+        pred, gt = torch.cat(pred), torch.cat(gt)
+        out["coord_rmse"] = round(float((pred - gt).pow(2).mean().sqrt()), 4)
+        out["coord_r2"] = round(float(1 - (pred - gt).pow(2).sum() / (gt - gt.mean(0)).pow(2).sum()), 4)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", type=int, required=True)
@@ -77,7 +101,13 @@ def main():
     ap.add_argument("--aug_prob", type=float, default=0.0, help="Chance of using a 3DGS-style Uni3D variant per ScanNet train object")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--model_id", default="Qwen/Qwen3-4B", help="Any Qwen3 size, e.g. Qwen/Qwen3-0.6B for the small v3.3C student")
+    ap.add_argument("--projector_fp32", action="store_true", help="Keep projector weights and optimizer state in fp32")
+    ap.add_argument("--lambda_coord", type=float, default=0.0, help="Weight of the coordinate-recovery loss (0 = off)")
+    ap.add_argument("--coord_head", choices=["linear", "bounded"], default="bounded")
+    ap.add_argument("--coord_gain", type=float, default=2.0, help="Fixed gain of the bounded coordinate head")
     args = ap.parse_args()
+    v34 = args.projector_fp32 or args.lambda_coord > 0
+    tag = "v3.4" if v34 else "v3.3A"
     random.seed(args.seed); torch.manual_seed(args.seed); torch.cuda.manual_seed_all(args.seed)
     d_sem = semantic_input_dim(args.enable_2d_fusion)
 
@@ -91,15 +121,25 @@ def main():
     print(f"zero_leakage_verified: {len(train_scenes)} train scenes")
     out_dir = f"{args.ckpt_dir}/stage1" if args.stage == 1 else f"{args.ckpt_dir}/stage2_final"
 
-    print(f"=== V3.3A STARTING STAGE {args.stage} === fusion_2d={args.enable_2d_fusion} d_sem_in={d_sem} aug_prob={args.aug_prob} jsonl={jsonl} bs={args.bs} ga={args.grad_accum} proj_lr={args.proj_lr} lora_lr={args.lora_lr}")
+    print(f"=== {tag.upper()} STARTING STAGE {args.stage} === projector={'fp32' if args.projector_fp32 else 'bf16'} lambda_coord={args.lambda_coord} head={args.coord_head} fusion_2d={args.enable_2d_fusion} d_sem_in={d_sem} aug_prob={args.aug_prob} jsonl={jsonl} bs={args.bs} ga={args.grad_accum} proj_lr={args.proj_lr} lora_lr={args.lora_lr}")
     llm, tok, sem_tok_id, pos_tok_id = setup_qwen3_4b(args.model_id, stage=args.stage, lora_r=32, lora_alpha=64)
     d_llm = int(llm.config.hidden_size)
     pos_enc = FourierPositionalEncoder3D().to(device)
-    projector = DisentangledProjector3D(d_sem, POS_INPUT_DIM, d_llm, d_llm).to(device, dtype=torch.bfloat16)
+    projector = DisentangledProjector3D(d_sem, POS_INPUT_DIM, d_llm, d_llm).to(device, dtype=torch.float32 if args.projector_fp32 else torch.bfloat16)
+    proj_dtype = next(projector.parameters()).dtype
     if args.stage == 2:
         s1_path = f"{args.ckpt_dir}/stage1/projector.pt"
         projector.load_state_dict(torch.load(s1_path, map_location="cpu", weights_only=True))
         print(f"Loaded Stage 1 disentangled projector from {s1_path}")
+    coord_head = None
+    if args.lambda_coord > 0:
+        with torch.random.fork_rng(devices=[device]):  # leaves the data order identical to a run without the head
+            coord_head = CoordinateRecoveryHead(d_llm, args.coord_head, args.coord_gain).to(device, dtype=torch.float32)
+        if args.stage == 2:
+            coord_head.load_state_dict(torch.load(f"{args.ckpt_dir}/stage1/coord_head.pt", map_location="cpu", weights_only=True))
+    probe_scenes = sorted(train_scenes)[:60]
+    spread_log = [{"step": 0, **position_report(projector, pos_enc, coord_head, packed, probe_scenes, device)}]
+    print(f"[{tag} Stage {args.stage}] position tokens before training: {spread_log[0]}")
 
     n_sem = sum(p.numel() for p in projector.sem_proj.parameters() if p.requires_grad)
     n_pos = sum(p.numel() for p in projector.pos_proj.parameters() if p.requires_grad)
@@ -113,6 +153,8 @@ def main():
     param_groups = [{"params": list(projector.parameters()), "lr": args.proj_lr}]
     if args.stage == 2:
         param_groups.append({"params": [p for p in llm.parameters() if p.requires_grad], "lr": args.lora_lr})
+    if coord_head is not None:
+        param_groups.append({"params": list(coord_head.parameters()), "lr": args.proj_lr})
     opt = torch.optim.AdamW(param_groups, weight_decay=0.01)
 
     total_steps = max(1, math.ceil(len(dl) * args.epochs / args.grad_accum))
@@ -127,14 +169,18 @@ def main():
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda)
 
     embed_fn = llm.get_input_embeddings()
-    loss_log, opt_step, running_sum, running_n = [], 0, 0.0, 0
+    loss_log, opt_step, running_sum, running_n, running_coord = [], 0, 0.0, 0, 0.0
     t0 = time.time()
     opt.zero_grad(set_to_none=True)
     llm.train(); projector.train()
     stop_early = False
 
     base_meta = {
-        "version": "v3.3A" if args.enable_2d_fusion else "v3.3-pure3d",
+        "version": tag if args.enable_2d_fusion else f"{tag[:4]}-pure3d",
+        "projector_dtype": "fp32" if args.projector_fp32 else "bf16",
+        "lambda_coord": args.lambda_coord,
+        "coord_head": args.coord_head if args.lambda_coord > 0 else None,
+        "coord_gain": args.coord_gain if args.lambda_coord > 0 and args.coord_head == "bounded" else None,
         "projector_type": "disentangled_2tok",
         "d_sem_in": d_sem,
         "use_2d_crop_fusion": args.enable_2d_fusion,
@@ -152,20 +198,27 @@ def main():
             text_emb = embed_fn(ids)
             sem_list, pos_list = [], []
             for x, g in zip(sem_l, geo_l):
-                sem_x = x.to(device).to(torch.bfloat16)
-                pos_x = pos_enc(g.to(device)).to(torch.bfloat16)
+                sem_x = x.to(device).to(proj_dtype)
+                pos_x = pos_enc(g.to(device)).to(proj_dtype)
                 s_tok, p_tok = projector(sem_x, pos_x)
                 sem_list.append(s_tok)
                 pos_list.append(p_tok)
             inp_emb = inject_3d_soft_tokens(ids, text_emb, sem_list, pos_list, sem_tok_id, pos_tok_id)
             out = llm(inputs_embeds=inp_emb, attention_mask=attn, labels=lbls)
-            (out.loss / args.grad_accum).backward()
-            running_sum += float(out.loss.item()); running_n += 1
+            loss = out.loss
+            if coord_head is not None:
+                coord_mse = torch.nn.functional.mse_loss(coord_head(torch.cat(pos_list)), torch.cat(geo_l).to(device).float())
+                loss = loss + args.lambda_coord * coord_mse
+                running_coord += float(coord_mse.item())
+            (loss / args.grad_accum).backward()
+            running_sum += float(out.loss.item()); running_n += 1  # "loss" in the log stays the language loss alone
 
             if (bi + 1) % args.grad_accum == 0 or (bi + 1) == len(dl):
                 torch.nn.utils.clip_grad_norm_(projector.parameters(), 1.0)
                 if args.stage == 2:
                     torch.nn.utils.clip_grad_norm_([p for p in llm.parameters() if p.requires_grad], 1.0)
+                if coord_head is not None:
+                    torch.nn.utils.clip_grad_norm_(coord_head.parameters(), 1.0)
                 opt.step(); sched.step(); opt.zero_grad(set_to_none=True)
                 opt_step += 1
                 if opt_step == 1 or opt_step % 25 == 0 or opt_step == total_steps:
@@ -173,9 +226,14 @@ def main():
                     el = time.time() - t0
                     eta = (el / opt_step) * (total_steps - opt_step)
                     vram = torch.cuda.max_memory_allocated() / (1024 ** 3)
-                    print(f"[v3.3A Stage {args.stage}] step {opt_step:4d}/{total_steps} | loss={avg_l:.4f} | lr={sched.get_last_lr()[0]:.2e} | vram={vram:.1f}GB | elapsed={el:.0f}s | eta={eta:.0f}s")
-                    loss_log.append({"step": opt_step, "loss": round(avg_l, 4), "elapsed_s": round(el, 1)})
-                    running_sum, running_n = 0.0, 0
+                    avg_c = running_coord / max(1, running_n)
+                    aux = f" | coord_mse={avg_c:.5f}" if coord_head is not None else ""
+                    print(f"[{tag} Stage {args.stage}] step {opt_step:4d}/{total_steps} | loss={avg_l:.4f}{aux} | lr={sched.get_last_lr()[0]:.2e} | vram={vram:.1f}GB | elapsed={el:.0f}s | eta={eta:.0f}s")
+                    loss_log.append({"step": opt_step, "loss": round(avg_l, 4), **({"coord_mse": round(avg_c, 6)} if coord_head is not None else {}), "elapsed_s": round(el, 1)})
+                    running_sum, running_n, running_coord = 0.0, 0, 0.0
+                    if opt_step == 1 or opt_step % 125 == 0:
+                        spread_log.append({"step": opt_step, **position_report(projector, pos_enc, coord_head, packed, probe_scenes, device)})
+                        print(f"[{tag} Stage {args.stage}] position tokens at step {opt_step}: {spread_log[-1]}")
                 if args.stage == 2 and opt_step in (250, 500):
                     save_v3_checkpoint(f"{args.ckpt_dir}/stage2_step{opt_step}", projector, llm, {**base_meta, "stage": 2, "step": opt_step})
                 if args.max_steps > 0 and opt_step >= args.max_steps:
@@ -185,8 +243,13 @@ def main():
 
     total_time = round(time.time() - t0, 1)
     peak_vram = round(torch.cuda.max_memory_allocated() / (1024 ** 3), 2)
+    final_pos = {name: position_report(projector, pos_enc, coord_head, packed, ids_, device) for name, ids_ in
+                 (("train", sorted(train_scenes)), ("val_scannet", val_scenes), ("heldout_3dgs", ["presello_room", "my_room"]))}
+    print(f"[{tag} Stage {args.stage}] FINAL position tokens: {json.dumps(final_pos)}")
     cfg = {
         **base_meta,
+        "position_token_final": final_pos,
+        "position_token_log": spread_log,
         "stage": args.stage,
         "model_id": args.model_id,
         "lora_r": 32 if args.stage == 2 else 0,
@@ -202,7 +265,9 @@ def main():
         "loss_log": loss_log,
     }
     save_v3_checkpoint(out_dir, projector, llm if args.stage == 2 else None, cfg)
-    print(f"=== V3.3A STAGE {args.stage} DONE === {total_time}s | peak_vram={peak_vram}GB | saved={out_dir}")
+    if coord_head is not None:
+        torch.save(coord_head.state_dict(), f"{out_dir}/coord_head.pt")  # training helper only; evaluation never loads it
+    print(f"=== {tag.upper()} STAGE {args.stage} DONE === {total_time}s | peak_vram={peak_vram}GB | saved={out_dir}")
 
 if __name__ == "__main__":
     main()

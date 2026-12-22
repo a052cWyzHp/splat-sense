@@ -407,8 +407,9 @@ def run_eval_trained(ckpt_dir: str, dataset_dir: str, out_path: str, crop_ablati
 
     t_load0 = time.time()
     s2_dir = f"{ckpt_dir}/{subdir}"
-    llm, tok, sem_tok_id, pos_tok_id = setup_qwen3_4b("Qwen/Qwen3-4B", stage=1, adapter_dir=f"{s2_dir}/lora_adapter")
-    projector, cfg = load_v3_projector(s2_dir, device=device, dtype=torch.bfloat16)
+    llm, tok, sem_tok_id, pos_tok_id = setup_qwen3_4b(ckpt_cfg.get("model_id", "Qwen/Qwen3-4B"), stage=1, adapter_dir=f"{s2_dir}/lora_adapter")
+    projector, cfg = load_v3_projector(s2_dir, device=device)
+    proj_dtype = next(projector.parameters()).dtype
     print(f"Reloaded checkpoint from {s2_dir} | fusion_2d={use_2d} | crop_ablation={crop_ablation} | step={cfg.get('total_opt_steps')} | peak_train_vram={cfg.get('peak_vram_gb')}GB")
 
     if hasattr(llm, "gradient_checkpointing_disable"):
@@ -440,8 +441,8 @@ def run_eval_trained(ckpt_dir: str, dataset_dir: str, out_path: str, crop_ablati
         c = sc["color_6d"][perm].to(device)
         g = torch.from_numpy(rotate_geom_6d_z_yaw(sc["geom_6d"][perm].numpy(), yaw_deg)).to(device)
         crop = sc["crop2d"][perm].to(device) if use_2d else None
-        sem_x = build_semantic_input(u, c, crop, use_2d).to(torch.bfloat16)
-        pos_x = pos_enc(g).to(torch.bfloat16)
+        sem_x = build_semantic_input(u, c, crop, use_2d).to(proj_dtype)
+        pos_x = pos_enc(g).to(proj_dtype)
         s_tok, p_tok = projector(sem_x, pos_x)
         prefix = build_scene_prefix(len(perm))
         prompt = f"<|im_start|>user\n{prefix}\n{question}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
