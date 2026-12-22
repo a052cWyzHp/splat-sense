@@ -17,6 +17,7 @@ Splat-Sense progresses through three Colab-Pro-friendly iterations:
 
 - **v3.3A (experimental, opt-in)** — Adds one 2D crop feature per object (frozen `SigLIP2`) to `<|obj_sem|>`. Results are mixed, so v3.2 remains the reference model. See [iteration3_3a_report.md](iteration3_3a_report.md).
 - **v3.3B (experimental)** — Adds a GRPO stage with automatic geometry rewards. Distance error drops, but the model still ignores object positions. See [iteration3_3b_report.md](iteration3_3b_report.md).
+- **v3.3C (experimental)** — Cuts answer time from about 3.7 s to 322 ms (4B) or 166 ms (0.6B student) with vLLM. See [iteration3_3c_report.md](iteration3_3c_report.md).
 
 ---
 
@@ -81,6 +82,17 @@ None of the gains is statistically significant on these small question sets, whi
 
 The distance gain is a better typical guess, not geometry: shuffling the held-out answers between questions gives the same error. [Full report](iteration3_3b_report.md) · [Chart](results/v3_3b_comparison.jpg)
 
+### v3.3C Experiment: Serving Speed
+
+| Setup | Mean time per question | Grounding, held-out | Grounding, ScanNet val |
+| :--- | :---: | :---: | :---: |
+| Current: 4B NF4 + LoRA | `3748 ms` | `22.22%` | `50.00%` |
+| 4B merged `bf16`, vLLM | `832 ms` | `22.22%` | `40.62%` |
+| 4B 4-bit, vLLM | `322 ms` | `22.22%` | `46.88%` |
+| Qwen3-0.6B student, vLLM | **`166 ms`** | `22.22%` | `37.50%` |
+
+The accuracy differences in this table are not statistically significant. The student is also the first recent model that partly reads object positions. [Full report](iteration3_3c_report.md) · [Chart](results/v3_3c_speed.jpg)
+
 ### Key Findings & v3.3 Roadmap
 - **Unit-cube `[-1, 1]` normalization cured cross-domain scale overfitting:** Putting metric ScanNet and arbitrary-scale VGGT-1B (`10.8×` `scene_scale` span between `presello_room=0.6867` and `room_3dgs=7.4154`) on the same ruler cut held-out 3DGS raw distance MAE by **60.3%** (`1.2577 → 0.4991`, `≤0.5u 68.18%`, `≤1.0u 86.36%`) and set new ScanNet distance bests (`norm MAE 0.2711`, `raw MAE 0.8833`).
 - **250-room ScanNet scaling strongly lifted *in-domain* semantics:** Unseen ScanNet grounding surged **`15.62% → 40.62%`** (`fwd 10% → 15% → 50.0%`) and color surged **`9.38% → 40.62% → 62.50%`**, with bearing MAE improving to **`62.86°`**.
@@ -112,6 +124,7 @@ The distance gain is a better typical guess, not geometry: shuffling the held-ou
 | [video_to_3d_and_spatial_reasoning.md](video_to_3d_and_spatial_reasoning.md) | Comparison of video-to-3DGS pipelines vs. native video/3D spatial reasoning models |
 | [overnight_report.md](overnight_report.md) | Iteration 1 report (v1 → v2 active spatial reasoning agent) |
 | [iteration2_report.md](iteration2_report.md) | Iteration 2 report (v2.1 RANSAC alignment, BEV de-overlap, house tour, orchard ripeness) |
+| [iteration3_3c_report.md](iteration3_3c_report.md) | Iteration 3.3C report (serving speed, 0.6B student, SceneSplat check) |
 | [iteration3_3b_report.md](iteration3_3b_report.md) | Iteration 3.3B report (GRPO with deterministic rewards, SFT vs. SFT+GRPO) |
 | [iteration3_3a_report.md](iteration3_3a_report.md) | Iteration 3.3A report (optional 2D-crop fusion, v3.2 vs. v3.3A, position-token finding) |
 | [iteration3_2_report.md](iteration3_2_report.md) | Iteration 3.2 report (unit-cube `[-1, 1]` normalization, 250-room ScanNet scaling, 3-way v3.0/v3.1/v3.2 benchmark) |

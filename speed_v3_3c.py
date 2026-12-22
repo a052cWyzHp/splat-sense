@@ -15,7 +15,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("mode", choices=["merge", "embeds", "hf", "vllm", "score"])
 ap.add_argument("--ckpt"); ap.add_argument("--base", default="Qwen/Qwen3-4B")
 ap.add_argument("--dataset_dir", default="/content/v3_3a_dataset"); ap.add_argument("--work", required=True)
-ap.add_argument("--quant", default=""); ap.add_argument("--name", default="run"); ap.add_argument("--max_new", type=int, default=56)
+ap.add_argument("--quant", default="", help="vLLM online quantization, e.g. fp8"); ap.add_argument("--model_dir", default="merged"); ap.add_argument("--name", default="run"); ap.add_argument("--max_new", type=int, default=56)
 ap.add_argument("--gpu_util", type=float, default=0.8); ap.add_argument("--compare", nargs="*", default=[])
 a = ap.parse_args(); W = Path(a.work); W.mkdir(parents=True, exist_ok=True)
 
@@ -30,7 +30,7 @@ if a.mode == "vllm":
     d = torch.load(W / "embeds.pt", weights_only=False)
     kw = dict(quantization=a.quant) if a.quant else {}
     t = time.time()
-    llm = LLM(model=str(W / "merged"), dtype="bfloat16", enable_prompt_embeds=True, max_model_len=1024, max_num_seqs=1, gpu_memory_utilization=a.gpu_util, enable_prefix_caching=False, **kw)
+    llm = LLM(model=str(W / a.model_dir), dtype="bfloat16", enable_prompt_embeds=True, max_model_len=1024, max_num_seqs=1, gpu_memory_utilization=a.gpu_util, enable_prefix_caching=False, **kw)
     load = time.time() - t; sp = SamplingParams(temperature=0.0, max_tokens=a.max_new, stop_token_ids=[d["eos"]])
     for e in d["embeds"][:5]: llm.generate({"prompt_embeds": e}, sp, use_tqdm=False)
     ms, texts, n = [], [], []

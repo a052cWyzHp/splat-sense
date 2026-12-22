@@ -29,6 +29,9 @@ PY_MODULES = [
     WORKSPACE / "test_v3_3b_gpu.py",
     WORKSPACE / "compare_sft_vs_grpo.py",
     WORKSPACE / "speed_v3_3c.py",
+    WORKSPACE / "quantize_w4_v3_3c.py",
+    WORKSPACE / "plot_speed_v3_3c.py",
+    WORKSPACE / "scenesplat_check_v3_3c.py",
 ]
 DOCS = [
     WORKSPACE / "research_findings.md",
@@ -41,6 +44,7 @@ DOCS = [
     WORKSPACE / "iteration3_2_report.md",
     WORKSPACE / "iteration3_3a_report.md",
     WORKSPACE / "iteration3_3b_report.md",
+    WORKSPACE / "iteration3_3c_report.md",
     WORKSPACE / "AGENTS.md",
     WORKSPACE / "CLAUDE.md",
 ]
