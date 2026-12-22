@@ -42,6 +42,9 @@ PY_MODULES = [
     WORKSPACE / "compare_v3_5.py",
     WORKSPACE / "compare_v3_6.py",
     WORKSPACE / "probe_height_v3_6.py",
+    WORKSPACE / "color_test_v3_7.py",
+    WORKSPACE / "color_probe_v3_7.py",
+    WORKSPACE / "color_compare_v3_7.py",
 ]
 DOCS = [
     WORKSPACE / "research_findings.md",
@@ -58,6 +61,7 @@ DOCS = [
     WORKSPACE / "iteration3_4_report.md",
     WORKSPACE / "iteration3_5_report.md",
     WORKSPACE / "iteration3_6_report.md",
+    WORKSPACE / "iteration3_7_report.md",
     WORKSPACE / "iteration3_5_report.md",
     WORKSPACE / "AGENTS.md",
     WORKSPACE / "CLAUDE.md",
@@ -684,6 +688,15 @@ class TestAllDeliverables(unittest.TestCase):
         self.assertFalse(r["gates"]["v3_3a"]["all_pass"])
         p = r["heldout_distance_by_pair"]
         self.assertEqual((p["with_low_object"]["within_025"], p["all_other"]["within_025"], p["all_other"]["n"]), (0, 15, 15))
+
+    def test_v3_7_color_results(self):
+        r = json.loads((WORKSPACE / "results" / "v3_7_color_results.json").read_text(encoding="utf-8"))
+        for v in r["verdicts"].values():  # recompute the pre-set rule from the stored numbers
+            self.assertEqual(v["is_a_cause"], v["new"] - v["old"] >= 0.05 and v["p"] < 0.05 and v["new"] > v["bar"])
+            self.assertFalse(v["is_a_cause"])
+        self.assertEqual({(m["new_train"]["n"], m["val"]["n"]) for m in r["models"].values()}, {(1223, 77)})
+        self.assertEqual([r["training"][k]["use_2d_crop_fusion"] for k in ("no_crop", "no_crop_no_aug")], [False, False])
+        self.assertEqual([r["training"][k]["aug_prob"] for k in ("no_crop", "no_crop_no_aug")], [0.3, 0.0])
 
 
 if __name__ == "__main__":

@@ -10,7 +10,24 @@ Build a **native 3D spatial reasoning modality** inside open-weight `Qwen/Qwen3-
 
 ---
 
-## Latest Experiment (`v3.6` the v3.5 recipe on Qwen3-4B, complete, all gates passed)
+## Latest Experiment (`v3.7` color test on Qwen3-0.6B, complete, no cause found among the two suspects)
+
+A diagnostic, not a new recommended model. Full write-up: `iteration3_7_report.md`. **v3.6 is still the best 4B model.**
+
+| Color accuracy | New training-room questions (n=1,223) | Unseen rooms (n=77) |
+| :--- | ---: | ---: |
+| v3.5 0.6B (crops and augmentation) | `43.6%` | `44.2%` |
+| No crops, 0.6B | `32.8%` | `33.8%` |
+| No crops, no augmentation, 0.6B | `31.3%` | `32.5%` |
+| v3.2 4B (neither) | **`58.3%`** | **`58.4%`** |
+| v3.6 4B (both) | `51.9%` | `40.3%` |
+
+- **Color was never learned.** ScanNet color labels are a fixed formula of the mean RGB in the input, yet models score about the same on trained and new questions and rarely follow swapped color numbers.
+- Without crops or augmentation, the 0.6B model is level with or ahead of v3.5 on direction, distance, nearest, and grounding (one run).
+
+---
+
+## Earlier Experiment (`v3.6` the v3.5 recipe on Qwen3-4B, complete, all gates passed)
 
 `fp32` projector, coordinate loss, and worked direction answers on `Qwen/Qwen3-4B`. Full write-up: `iteration3_6_report.md`. **First 4B model that uses object positions.**
 
@@ -171,13 +188,14 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 | `worked_directions_v3_5.py` / `dev_check_v3_5.py` | v3.5 direction answers that show their working / scoring on new training-room questions |
 | `gates_v3_5.py` / `compare_v3_5.py` | v3.4 gates plus two stricter checks / v3.4 vs. v3.5 comparison and chart |
 | `compare_v3_6.py` / `probe_height_v3_6.py` | v3.6 gates, comparisons with v3.2, v3.3A and v3.5, and chart / decodes object coordinates from the position tokens |
+| `color_test_v3_7.py` / `color_probe_v3_7.py` / `color_compare_v3_7.py` | v3.7 larger color test and token check / trained-question and swapped-number checks / rule, comparison, and chart |
 | `test_v3_3a_gpu.py` | Live GPU unit test (non-zero gradients, `0.0` reload difference) |
 | `train_native_3dgs_llm.ipynb` | Two-stage Colab Pro `L4` trainer (Stage 1 projector-only, Stage 2 projector + `Qwen3-4B` QLoRA) |
 | `eval_native_3dgs_llm.ipynb` | Zero-API, zero-2D-render evaluator producing merged JSON & 3-way comparison chart |
 | `spatial_3dgs_v2_reasoning.ipynb` | v2.1 active 3D spatial reasoning agent (RANSAC floor alignment, BEV de-overlap, deterministic 3D math, `orchard_farm` mode, `viser`) |
 | `video_to_3dgs_colab.ipynb` | Video-to-3DGS builder (`VGGT-1B + gsplat` pose-free / `COLMAP + gsplat`, blur rejection) |
 | `spatial_3dgs_prototype.ipynb` | v1 multi-view 3DGS + SAM 2.1 + FlashSplat lookup prototype |
-| `verify_notebook.py` | Pure-Python portable verification suite (29 tests: AST, JSON, 3D math, unit-cube bounds, leakage guard, doc placeholder checks) |
+| `verify_notebook.py` | Pure-Python portable verification suite (30 tests: AST, JSON, 3D math, unit-cube bounds, leakage guard, doc placeholder checks) |
 | `README.md` | Public overview, Colab badges, visual highlights, 3-way tables, credits |
 | `COLAB_GUIDE.md` | Colab Pro setup, backends, and troubleshooting |
 | `research_findings.md` | Foundational 3D grounding, language fields, and 3D MLLM literature survey |
@@ -192,6 +210,7 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 | `iteration3_3c_report.md` | Iteration 3.3C report (serving speed, 0.6B student, SceneSplat check) |
 | `iteration3_5_report.md` | Iteration 3.5 report (direction answers that show their working) |
 | `iteration3_6_report.md` | Iteration 3.6 report (the v3.5 recipe on Qwen3-4B) |
+| `iteration3_7_report.md` | Iteration 3.7 report (why color got worse) |
 | `iteration3_4_report.md` | Iteration 3.4 report (position-token repair, three gates, direction probe) |
 | `results/` | Committed charts & eval JSONs (`v3_eval_results.json`, `v3_1_eval_results.json`, `v3_2_eval_results.json`, `v3_3a_eval_results.json`, `v3_2_comparison.jpg`, `v3_3a_comparison.jpg`, etc.) |
 
@@ -224,15 +243,17 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 
 ## Active Handoff State
 
-- **Handoff Direction:** Claude Code (`v3.6` complete) → **paused for the user's approval**
-- **Timestamp:** `2026-12-22` (local, UTC+8)
+- **Handoff Direction:** Claude Code (`v3.7` color test complete) → **paused for the user's approval**
+- **Timestamp:** `2026-12-23` (local, UTC+8)
 - **(a) Completed in This Session:**
   - **v3.3A, v3.3B, v3.3C:** trained, evaluated, and reported (`iteration3_3a_report.md`, `iteration3_3b_report.md`, `iteration3_3c_report.md`).
   - **v3.4** (position-token repair on Qwen3-0.6B): trained, evaluated, and gated. Token-swap and shuffled-distance gates passed; the direction gate failed. Reported in `iteration3_4_report.md`.
   - **v3.5** (direction answers that show their working, Qwen3-0.6B): trained, evaluated, and gated. All three gates and both stricter checks passed. Reported in `iteration3_5_report.md`.
   - **v3.6** (the v3.5 recipe on Qwen3-4B): trained, evaluated, and gated. All three gates and both stricter checks passed. Reported in `iteration3_6_report.md`. The trainer can now save and resume.
+  - **v3.7** (color test, Qwen3-0.6B): neither the 2D crops nor the point augmentation explains the poor color answers. Reported in `iteration3_7_report.md`.
 - **(b) Latest Commit / Tag & Checkpoints:**
   - **Code:** tip of `main` (latest tag is still `v3.2.0`).
+  - **v3.7 (Qwen3-0.6B, diagnostic):** `/content/ck/no_crop/stage2_final/` and `/content/ck/no_crop_no_aug/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_7_color_checkpoints/`. Scripts are in `/content/v37/`.
   - **v3.6 (Qwen3-4B):** `/content/checkpoints_v3_6/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_6_checkpoints/` (also holds `stage1/`, scripts, and raw results; `resume_stage2.pt` is a 1 GB mid-run save that is no longer needed). Colab scripts are in `/content/v36/`.
   - **Colab replaced the VM on 2026-12-22 at its 24-hour limit.** `/content` paths listed below for v3.5 and earlier are gone, except v3.3A `stage2_final`; use the Drive copies.
   - **v3.5 (Qwen3-0.6B):** `/content/v35_pilots/steps/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_5_checkpoints/stage2_final/` (its `dataset/` folder holds the rewritten questions). Colab scripts are in `/content/v35/`.
@@ -248,10 +269,10 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
   - Object naming on held-out real 3DGS is still `0/11`, and swapping semantic tokens there barely raises the loss (v3.5 `0.790` → `0.806`; v3.6 `0.883` → `0.960`).
   - **SceneSplat is blocked on the user:** they must accept the terms at `https://huggingface.co/GaussianWorld/SceneSplat_checkpoint` and add a Hugging Face token to Colab Secrets. Never bypass the gate with mirrors.
   - vLLM `0.35.0` rejects `bitsandbytes`; use FP8 or `quantize_w4_v3_3c.py`. vLLM, llmcompressor, and SceneSplat each live in their own environment (`/content/vllm_env`, `/content/quant_env`, `/content/scenesplat/env`); do not install them into the main one.
-  - Color is worse in v3.3A, v3.3B, and v3.6 than in v3.2 (ScanNet `62.50%` → `37.50%`, `31.25%`, `37.50%`); the cause has not been isolated.
+  - **Color is poorly learned in every model (v3.7).** The best score is `58%` (v3.2). Removing the crops or the augmentation does not help at 0.6B. The drop from v3.2 to v3.3A and v3.6 is real, and its cause at 4B is still open.
   - 4 of the 8 held-out objects have labels that never appear in training.
   - `colab-mcp` closes its socket if one cell prints more than about 1 MB. Keep single outputs under 500 KB. If the link drops, call `open_colab_browser_connection` again; the VM keeps running.
 - **(d) Exact Next Task (needs the user's approval; do not rerun GRPO before it):**
-  1. Find out why color dropped after v3.2, on Qwen3-0.6B because it trains faster. The 2D crop feature is the first suspect.
+  1. On Qwen3-0.6B, train color answers that write the RGB numbers before the name; in a second run, add a color loss on `<|obj_sem|>`. Score with `color_test_v3_7.py` and set the pass mark before training.
   2. Test height augmentation (shifted or stretched `z`) for the misread heights.
   3. GRPO (`run_grpo_v3_3b.py`) is a low priority: its rewards score geometry, which is now the strongest part. If it is rerun, raise `--max_new` (default 56) to at least 180 and check its direction reward against the longer format first.

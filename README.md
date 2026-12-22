@@ -21,6 +21,7 @@ Splat-Sense progresses through three Colab-Pro-friendly iterations:
 - **v3.4 (experimental)** — Repairs the position token on the 0.6B model. Distance answers now come from geometry; direction answers do not yet. See [iteration3_4_report.md](iteration3_4_report.md).
 - **v3.5 (experimental)** — Fixes direction answers on the 0.6B model by showing the working first. See [iteration3_5_report.md](iteration3_5_report.md).
 - **v3.6 (experimental)** — Applies the v3.4 and v3.5 fixes to Qwen3-4B. Best direction, distance and nearest-object results so far; color is still worse than in v3.2. See [iteration3_6_report.md](iteration3_6_report.md).
+- **v3.7 (diagnostic)** — Tests why color answers are weak. Neither the image crops nor the training augmentation is the cause on the 0.6B model; color was never properly learned. See [iteration3_7_report.md](iteration3_7_report.md).
 
 ---
 
@@ -162,6 +163,7 @@ The model now reads object positions for coordinates and distances. Direction qu
 | [iteration2_report.md](iteration2_report.md) | Iteration 2 report (v2.1 RANSAC alignment, BEV de-overlap, house tour, orchard ripeness) |
 | [iteration3_5_report.md](iteration3_5_report.md) | Iteration 3.5 report (direction answers that show their working) |
 | [iteration3_6_report.md](iteration3_6_report.md) | Iteration 3.6 report (the v3.5 recipe on Qwen3-4B) |
+| [iteration3_7_report.md](iteration3_7_report.md) | Iteration 3.7 report (why color got worse) |
 | [iteration3_4_report.md](iteration3_4_report.md) | Iteration 3.4 report (position-token repair, three pass/fail gates) |
 | [iteration3_3c_report.md](iteration3_3c_report.md) | Iteration 3.3C report (serving speed, 0.6B student, SceneSplat check) |
 | [iteration3_3b_report.md](iteration3_3b_report.md) | Iteration 3.3B report (GRPO with deterministic rewards, SFT vs. SFT+GRPO) |
