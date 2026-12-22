@@ -40,6 +40,8 @@ PY_MODULES = [
     WORKSPACE / "dev_check_v3_5.py",
     WORKSPACE / "gates_v3_5.py",
     WORKSPACE / "compare_v3_5.py",
+    WORKSPACE / "compare_v3_6.py",
+    WORKSPACE / "probe_height_v3_6.py",
 ]
 DOCS = [
     WORKSPACE / "research_findings.md",
@@ -54,6 +56,8 @@ DOCS = [
     WORKSPACE / "iteration3_3b_report.md",
     WORKSPACE / "iteration3_3c_report.md",
     WORKSPACE / "iteration3_4_report.md",
+    WORKSPACE / "iteration3_5_report.md",
+    WORKSPACE / "iteration3_6_report.md",
     WORKSPACE / "iteration3_5_report.md",
     WORKSPACE / "AGENTS.md",
     WORKSPACE / "CLAUDE.md",
@@ -670,6 +674,16 @@ class TestAllDeliverables(unittest.TestCase):
         self.assertFalse(r["gates"]["v3_4"]["all_pass_strict"])
         p = {k: v["dev_fresh"]["exact"] for k, v in r["style_pilots"].items()}
         self.assertGreater(p["v3_5_steps"] - p["v3_5_short"], 0.03)  # the pre-set rule for choosing the longer format
+
+    def test_v3_6_results(self):
+        r = json.loads((WORKSPACE / "results" / "v3_6_eval_results.json").read_text(encoding="utf-8"))
+        safe, cfg = r["v3_6_eval"]["safety_post"], r["v3_6_training"]["stage2"]
+        self.assertEqual((safe["openrouter_api_calls"], safe["gemini_api_calls"]), (0, 0))
+        self.assertEqual((cfg["model_id"], cfg["projector_dtype"], cfg["lambda_coord"], cfg["total_opt_steps"]), ("Qwen/Qwen3-4B", "fp32", 10.0, 1000))
+        self.assertTrue(r["gates"]["v3_6"]["all_pass_strict"] and r["gates"]["v3_6"]["swap_without_direction_vs_v3_3a"]["pass"])
+        self.assertFalse(r["gates"]["v3_3a"]["all_pass"])
+        p = r["heldout_distance_by_pair"]
+        self.assertEqual((p["with_low_object"]["within_025"], p["all_other"]["within_025"], p["all_other"]["n"]), (0, 15, 15))
 
 
 if __name__ == "__main__":

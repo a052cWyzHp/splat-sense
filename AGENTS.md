@@ -10,7 +10,25 @@ Build a **native 3D spatial reasoning modality** inside open-weight `Qwen/Qwen3-
 
 ---
 
-## Latest Experiment (`v3.5` worked direction answers on Qwen3-0.6B, complete, all gates passed)
+## Latest Experiment (`v3.6` the v3.5 recipe on Qwen3-4B, complete, all gates passed)
+
+`fp32` projector, coordinate loss, and worked direction answers on `Qwen/Qwen3-4B`. Full write-up: `iteration3_6_report.md`. **First 4B model that uses object positions.**
+
+| Metric | v3.2 4B | v3.3A 4B | v3.6 4B |
+| :--- | ---: | ---: | ---: |
+| 8-octant exact, ScanNet val / held-out | `25.00%` / `5.56%` | `9.38%` / `22.22%` | **`96.88%` / `100.00%`** |
+| Distance MAE, ScanNet val / held-out | `0.271` / `0.483` | `0.339` / `0.592` | **`0.054` / `0.142`** |
+| Nearest, ScanNet val / held-out | `25.00%` / `35.71%` | `40.62%` / `50.00%` | **`75.00%` / `85.71%`** |
+| Position-swap loss increase, ScanNet val / held-out | n/a | `0.000` / `-0.004` | **`+0.930` / `+0.909`** |
+| Grounding, ScanNet val / held-out | `40.62%` / `5.56%` | `50.00%` / `22.22%` | `50.00%` / `16.67%` |
+| Color, ScanNet val / held-out | **`62.50%` / `37.50%`** | `37.50%` / `12.50%` | `37.50%` / `12.50%` |
+
+- All 7 held-out distance misses (error above `0.25`) involve one very low object in `my_room`. The other 15 questions average `0.042`.
+- Evaluate with `--max_new_tokens 180`.
+
+---
+
+## Earlier Experiment (`v3.5` worked direction answers on Qwen3-0.6B, complete, all gates passed)
 
 v3.4 plus direction answers that write coordinates, two headings, and the bearing before the direction. Full write-up: `iteration3_5_report.md`.
 
@@ -138,7 +156,7 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 | `native_3dgs_llm.py` | Core v3.2 architecture: pure-PyTorch FPS/KNN `Uni3D-Small`, `normalize_scene_geom_6d_unit_cube`, `FourierPositionalEncoder3D`, 2-token `DisentangledProjector3D`, soft-token injection, `assert_zero_leakage`, checkpoint save/load |
 | `build_3dgs_dataset.py` | 265-scene zero-leakage dataset builder with unit-cube normalization, tight FlashSplat mask loading, and locked val/test split parity |
 | `extract_2d_crop_features.py` | v3.3A best-view 2D crop rendering + frozen SigLIP2 features |
-| `run_train_v3_3a.py` / `run_eval_v3_3a.py` | Two-stage trainer (v3.4 options: `--projector_fp32 --lambda_coord 10 --coord_gain 1.0`) / zero-API evaluator (reads fusion mode, base model, and projector precision from the checkpoint config) |
+| `run_train_v3_3a.py` / `run_eval_v3_3a.py` | Two-stage trainer (v3.4 options: `--projector_fp32 --lambda_coord 10 --coord_gain 1.0`; long runs: `--save_every 100 --resume_mirror <Drive path>`, then `--resume`) / zero-API evaluator (reads fusion mode, base model, and projector precision from the checkpoint config) |
 | `compare_v3_2_v3_3a.py` | Paired v3.2 vs. v3.3A comparison, significance tests, and chart |
 | `diagnose_token_usage.py` | Token-swap test: does the LLM actually read `<\|obj_sem\|>` and `<\|obj_pos\|>`? |
 | `grpo_rewards.py` / `run_grpo_v3_3b.py` | v3.3B deterministic rewards (pure Python) / GRPO trainer |
@@ -152,13 +170,14 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 | `test_v3_4_gpu.py` | Live GPU checks for the `fp32` projector and coordinate loss |
 | `worked_directions_v3_5.py` / `dev_check_v3_5.py` | v3.5 direction answers that show their working / scoring on new training-room questions |
 | `gates_v3_5.py` / `compare_v3_5.py` | v3.4 gates plus two stricter checks / v3.4 vs. v3.5 comparison and chart |
+| `compare_v3_6.py` / `probe_height_v3_6.py` | v3.6 gates, comparisons with v3.2, v3.3A and v3.5, and chart / decodes object coordinates from the position tokens |
 | `test_v3_3a_gpu.py` | Live GPU unit test (non-zero gradients, `0.0` reload difference) |
 | `train_native_3dgs_llm.ipynb` | Two-stage Colab Pro `L4` trainer (Stage 1 projector-only, Stage 2 projector + `Qwen3-4B` QLoRA) |
 | `eval_native_3dgs_llm.ipynb` | Zero-API, zero-2D-render evaluator producing merged JSON & 3-way comparison chart |
 | `spatial_3dgs_v2_reasoning.ipynb` | v2.1 active 3D spatial reasoning agent (RANSAC floor alignment, BEV de-overlap, deterministic 3D math, `orchard_farm` mode, `viser`) |
 | `video_to_3dgs_colab.ipynb` | Video-to-3DGS builder (`VGGT-1B + gsplat` pose-free / `COLMAP + gsplat`, blur rejection) |
 | `spatial_3dgs_prototype.ipynb` | v1 multi-view 3DGS + SAM 2.1 + FlashSplat lookup prototype |
-| `verify_notebook.py` | Pure-Python portable verification suite (28 tests: AST, JSON, 3D math, unit-cube bounds, leakage guard, doc placeholder checks) |
+| `verify_notebook.py` | Pure-Python portable verification suite (29 tests: AST, JSON, 3D math, unit-cube bounds, leakage guard, doc placeholder checks) |
 | `README.md` | Public overview, Colab badges, visual highlights, 3-way tables, credits |
 | `COLAB_GUIDE.md` | Colab Pro setup, backends, and troubleshooting |
 | `research_findings.md` | Foundational 3D grounding, language fields, and 3D MLLM literature survey |
@@ -172,6 +191,7 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 | `iteration3_3b_report.md` | Iteration 3.3B report (GRPO, SFT vs. SFT+GRPO, guess check) |
 | `iteration3_3c_report.md` | Iteration 3.3C report (serving speed, 0.6B student, SceneSplat check) |
 | `iteration3_5_report.md` | Iteration 3.5 report (direction answers that show their working) |
+| `iteration3_6_report.md` | Iteration 3.6 report (the v3.5 recipe on Qwen3-4B) |
 | `iteration3_4_report.md` | Iteration 3.4 report (position-token repair, three gates, direction probe) |
 | `results/` | Committed charts & eval JSONs (`v3_eval_results.json`, `v3_1_eval_results.json`, `v3_2_eval_results.json`, `v3_3a_eval_results.json`, `v3_2_comparison.jpg`, `v3_3a_comparison.jpg`, etc.) |
 
@@ -204,14 +224,17 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 
 ## Active Handoff State
 
-- **Handoff Direction:** Claude Code (`v3.5` complete) → **paused for the user's approval**
+- **Handoff Direction:** Claude Code (`v3.6` complete) → **paused for the user's approval**
 - **Timestamp:** `2026-12-22` (local, UTC+8)
 - **(a) Completed in This Session:**
   - **v3.3A, v3.3B, v3.3C:** trained, evaluated, and reported (`iteration3_3a_report.md`, `iteration3_3b_report.md`, `iteration3_3c_report.md`).
   - **v3.4** (position-token repair on Qwen3-0.6B): trained, evaluated, and gated. Token-swap and shuffled-distance gates passed; the direction gate failed. Reported in `iteration3_4_report.md`.
   - **v3.5** (direction answers that show their working, Qwen3-0.6B): trained, evaluated, and gated. All three gates and both stricter checks passed. Reported in `iteration3_5_report.md`.
+  - **v3.6** (the v3.5 recipe on Qwen3-4B): trained, evaluated, and gated. All three gates and both stricter checks passed. Reported in `iteration3_6_report.md`. The trainer can now save and resume.
 - **(b) Latest Commit / Tag & Checkpoints:**
   - **Code:** tip of `main` (latest tag is still `v3.2.0`).
+  - **v3.6 (Qwen3-4B):** `/content/checkpoints_v3_6/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_6_checkpoints/` (also holds `stage1/`, scripts, and raw results; `resume_stage2.pt` is a 1 GB mid-run save that is no longer needed). Colab scripts are in `/content/v36/`.
+  - **Colab replaced the VM on 2026-12-22 at its 24-hour limit.** `/content` paths listed below for v3.5 and earlier are gone, except v3.3A `stage2_final`; use the Drive copies.
   - **v3.5 (Qwen3-0.6B):** `/content/v35_pilots/steps/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_5_checkpoints/stage2_final/` (its `dataset/` folder holds the rewritten questions). Colab scripts are in `/content/v35/`.
   - **v3.4 (Qwen3-0.6B):** `/content/checkpoints_v3_4/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_4_checkpoints/stage2_final/`. Colab scripts are in `/content/v34/`.
   - **v3.3C student (Qwen3-0.6B):** `/content/checkpoints_v3_3c_student/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_3c_checkpoints/student_06b/stage2_final/`. Load it with `model_id="Qwen/Qwen3-0.6B"`.
@@ -219,15 +242,16 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
   - **v3.3A:** `/content/checkpoints_v3_3a/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_3a_checkpoints/` (also holds the dataset with crop features, scripts, and raw results).
   - **v3.2:** `/content/checkpoints_v3_2/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_2_checkpoints/stage2_final/`.
 - **(c) Known Issues / Open Findings:**
-  - **Held-out distance error got worse in v3.5** (`0.136` → `0.175`; it now guesses too short). Direction answers are 61% of the training answer tokens, which may be the cause; not tested.
-  - **The position token is ignored by all three 4B models (v3.2, v3.3A, v3.3B).** The v3.4 repair and v3.5 direction answers have been tested only on the 0.6B model.
-  - Object naming on held-out real 3DGS is still `0/11`, and swapping semantic tokens there barely raises v3.5's loss (`0.790` → `0.806`).
+  - **Extreme heights are misread (v3.6).** The low object in `my_room` is at `z = -0.84`; its token decodes to `-0.58` and the model writes `-0.21`. Only 0.1% of training objects sit below `-0.8`, which is the likely cause; not tested.
+  - **v3.2, v3.3A, and v3.3B ignore the position token.** v3.4, v3.5 (0.6B), and v3.6 (4B) use it.
+  - `appleB.ply` is not on Drive, so the orchard check was skipped for v3.6.
+  - Object naming on held-out real 3DGS is still `0/11`, and swapping semantic tokens there barely raises the loss (v3.5 `0.790` → `0.806`; v3.6 `0.883` → `0.960`).
   - **SceneSplat is blocked on the user:** they must accept the terms at `https://huggingface.co/GaussianWorld/SceneSplat_checkpoint` and add a Hugging Face token to Colab Secrets. Never bypass the gate with mirrors.
   - vLLM `0.35.0` rejects `bitsandbytes`; use FP8 or `quantize_w4_v3_3c.py`. vLLM, llmcompressor, and SceneSplat each live in their own environment (`/content/vllm_env`, `/content/quant_env`, `/content/scenesplat/env`); do not install them into the main one.
-  - Color is worse in v3.3A and v3.3B than in v3.2 (ScanNet `62.50%` → `37.50%` → `31.25%`); the cause has not been isolated.
+  - Color is worse in v3.3A, v3.3B, and v3.6 than in v3.2 (ScanNet `62.50%` → `37.50%`, `31.25%`, `37.50%`); the cause has not been isolated.
   - 4 of the 8 held-out objects have labels that never appear in training.
   - `colab-mcp` closes its socket if one cell prints more than about 1 MB. Keep single outputs under 500 KB. If the link drops, call `open_colab_browser_connection` again; the VM keeps running.
-- **(d) Exact Next Task (needs the user's approval; do not touch Qwen3-4B or GRPO before it):**
-  1. Train `Qwen/Qwen3-4B` with the v3.5 recipe: Stage 1 and Stage 2 with `--projector_fp32 --lambda_coord 10 --coord_gain 1.0`, and Stage 2 on the `steps` dataset from `worked_directions_v3_5.py`.
-  2. Run the gates in `gates_v3_5.py`, and compare held-out distance with v3.3A.
-  3. Rerun GRPO (`run_grpo_v3_3b.py`) only if the 4B model passes. Its direction reward and answer length limit must be checked against the longer format first.
+- **(d) Exact Next Task (needs the user's approval; do not rerun GRPO before it):**
+  1. Find out why color dropped after v3.2, on Qwen3-0.6B because it trains faster. The 2D crop feature is the first suspect.
+  2. Test height augmentation (shifted or stretched `z`) for the misread heights.
+  3. GRPO (`run_grpo_v3_3b.py`) is a low priority: its rewards score geometry, which is now the strongest part. If it is rerun, raise `--max_new` (default 56) to at least 180 and check its direction reward against the longer format first.

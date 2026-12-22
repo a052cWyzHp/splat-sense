@@ -20,6 +20,7 @@ Splat-Sense progresses through three Colab-Pro-friendly iterations:
 - **v3.3C (experimental)** — Cuts answer time from about 3.7 s to 322 ms (4B) or 166 ms (0.6B student) with vLLM. See [iteration3_3c_report.md](iteration3_3c_report.md).
 - **v3.4 (experimental)** — Repairs the position token on the 0.6B model. Distance answers now come from geometry; direction answers do not yet. See [iteration3_4_report.md](iteration3_4_report.md).
 - **v3.5 (experimental)** — Fixes direction answers on the 0.6B model by showing the working first. See [iteration3_5_report.md](iteration3_5_report.md).
+- **v3.6 (experimental)** — Applies the v3.4 and v3.5 fixes to Qwen3-4B. Best direction, distance and nearest-object results so far; color is still worse than in v3.2. See [iteration3_6_report.md](iteration3_6_report.md).
 
 ---
 
@@ -95,6 +96,18 @@ The distance gain is a better typical guess, not geometry: shuffling the held-ou
 
 The accuracy differences in this table are not statistically significant. The student is also the first recent model that partly reads object positions. [Full report](iteration3_3c_report.md) · [Chart](results/v3_3c_speed.jpg)
 
+### v3.6 Experiment: The Repaired Recipe on Qwen3-4B
+
+| Metric | Held-out 3DGS v3.2 → v3.6 | ScanNet val v3.2 → v3.6 |
+| :--- | :---: | :---: |
+| 8-octant exact | `5.56%` → **`100.00%`** | `25.00%` → **`96.88%`** |
+| Distance MAE, normalized (lower is better) | `0.4833` → **`0.1422`** | `0.2711` → **`0.0536`** |
+| Nearest object | `35.71%` → **`85.71%`** | `25.00%` → **`75.00%`** |
+| Grounding | `5.56%` → `16.67%` | `40.62%` → `50.00%` |
+| Color | **`37.50%`** → `12.50%` | **`62.50%`** → `37.50%` |
+
+This is the first 4B model here that uses object positions. The grounding changes are not statistically significant, and it still gives none of the 11 held-out objects its exact name. v3.6 also uses the opt-in 2D crop features, which v3.2 does not. [Full report](iteration3_6_report.md) · [Chart](results/v3_6_comparison.jpg)
+
 ### v3.5 Experiment: Direction Answers That Show Their Working (Qwen3-0.6B)
 
 | Metric | Held-out 3DGS v3.4 → v3.5 | ScanNet val v3.4 → v3.5 |
@@ -148,6 +161,7 @@ The model now reads object positions for coordinates and distances. Direction qu
 | [overnight_report.md](overnight_report.md) | Iteration 1 report (v1 → v2 active spatial reasoning agent) |
 | [iteration2_report.md](iteration2_report.md) | Iteration 2 report (v2.1 RANSAC alignment, BEV de-overlap, house tour, orchard ripeness) |
 | [iteration3_5_report.md](iteration3_5_report.md) | Iteration 3.5 report (direction answers that show their working) |
+| [iteration3_6_report.md](iteration3_6_report.md) | Iteration 3.6 report (the v3.5 recipe on Qwen3-4B) |
 | [iteration3_4_report.md](iteration3_4_report.md) | Iteration 3.4 report (position-token repair, three pass/fail gates) |
 | [iteration3_3c_report.md](iteration3_3c_report.md) | Iteration 3.3C report (serving speed, 0.6B student, SceneSplat check) |
 | [iteration3_3b_report.md](iteration3_3b_report.md) | Iteration 3.3B report (GRPO with deterministic rewards, SFT vs. SFT+GRPO) |
