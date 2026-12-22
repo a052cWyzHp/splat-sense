@@ -105,9 +105,10 @@ def main():
     ap.add_argument("--lambda_coord", type=float, default=0.0, help="Weight of the coordinate-recovery loss (0 = off)")
     ap.add_argument("--coord_head", choices=["linear", "bounded"], default="bounded")
     ap.add_argument("--coord_gain", type=float, default=2.0, help="Fixed gain of the bounded coordinate head")
+    ap.add_argument("--tag", default="", help="Version name for logs and config; default is v3.4 with the repair on, else v3.3A")
     args = ap.parse_args()
     v34 = args.projector_fp32 or args.lambda_coord > 0
-    tag = "v3.4" if v34 else "v3.3A"
+    tag = args.tag or ("v3.4" if v34 else "v3.3A")
     random.seed(args.seed); torch.manual_seed(args.seed); torch.cuda.manual_seed_all(args.seed)
     d_sem = semantic_input_dim(args.enable_2d_fusion)
 
@@ -186,6 +187,7 @@ def main():
         "use_2d_crop_fusion": args.enable_2d_fusion,
         "crop2d_encoder": CROP2D_ENCODER_ID if args.enable_2d_fusion else None,
         "aug_prob": args.aug_prob,
+        "dataset_dir": args.dataset_dir,
         "seed": args.seed,
         "d_pos_in": POS_INPUT_DIM,
         "d_hidden": d_llm,

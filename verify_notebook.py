@@ -36,6 +36,10 @@ PY_MODULES = [
     WORKSPACE / "compare_v3_4.py",
     WORKSPACE / "probe_direction_v3_4.py",
     WORKSPACE / "test_v3_4_gpu.py",
+    WORKSPACE / "worked_directions_v3_5.py",
+    WORKSPACE / "dev_check_v3_5.py",
+    WORKSPACE / "gates_v3_5.py",
+    WORKSPACE / "compare_v3_5.py",
 ]
 DOCS = [
     WORKSPACE / "research_findings.md",
@@ -624,6 +628,38 @@ class TestAllDeliverables(unittest.TestCase):
         self.assertEqual((cfg["projector_dtype"], cfg["lambda_coord"], cfg["model_id"]), ("fp32", 10.0, "Qwen/Qwen3-0.6B"))
         src = (WORKSPACE / "run_train_v3_3a.py").read_text(encoding="utf-8")
         self.assertIn('"--lambda_coord", type=float, default=0.0', src)  # the old recipe stays the default
+
+    def test_v3_5_worked_directions(self):
+        import random, re, sys
+        sys.path.insert(0, str(WORKSPACE))
+        from native_3dgs_llm import compute_octant_relation_zup
+        from run_eval_v3_3a import score_prediction
+        from worked_directions_v3_5 import worked_answer
+        rng = random.Random(0)
+        for _ in range(2000):
+            xyz = [[rng.uniform(-1, 1) for _ in range(3)] for _ in range(3)]
+            rel = compute_octant_relation_zup(*xyz)
+            row = {"task": "perspective", "question": "If I stand at [0] facing [1], where is [2] relative to me?",
+                   "answer": f"[2] (chair) is {rel['octant']} ({rel['clock_direction']}, bearing {rel['bearing_deg']:+.1f} deg).",
+                   "meta": {"obs": 0, "face": 1, "tgt": 2, "octant": rel["octant"], "bearing_deg": rel["bearing_deg"]}}
+            for style in ("short", "steps"):
+                a = worked_answer(row, xyz, style)
+                s = score_prediction(row, a)
+                self.assertTrue(s["correct"] and s["bearing_err"] <= 0.51, a)
+                self.assertTrue(a.endswith(f"is {rel['octant']}."))  # the working comes first, the direction last
+            facing, target, bearing = map(int, re.findall(r"(?:heading|Bearing) (-?\d+) deg", a))
+            self.assertEqual((facing - target - bearing) % 360, 0)
+
+    def test_v3_5_strict_gates(self):
+        import sys
+        sys.path.insert(0, str(WORKSPACE))
+        from gates_v3_5 import swap_without_direction
+        def diag(direction, other):
+            q = {"task": ["perspective"] * 40 + ["distance"] * 40, "normal": [0.4] * 80, "pos_scrambled": [0.4 + direction] * 40 + [0.4 + other] * 40}
+            return {"per_question": {"val_scannet": q, "heldout_3dgs": q}}
+        ref = diag(0.0, 0.1)
+        self.assertTrue(swap_without_direction(diag(0.0, 0.2), ref)["pass"])
+        self.assertFalse(swap_without_direction(diag(5.0, 0.05), ref)["pass"])  # coordinates in direction answers cannot carry the gate
 
 
 if __name__ == "__main__":

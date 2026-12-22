@@ -357,7 +357,7 @@ def extract_appleb_clusters_3d(ply_path: str = "/content/appleB.ply") -> dict[st
     return {"scene_id": "appleB_unseen", "domain": "orchard", "objects": objs, "scene_scale": float(s_scale)}
 
 
-def run_eval_trained(ckpt_dir: str, dataset_dir: str, out_path: str, crop_ablation: str = "none", subdir: str = "stage2_final") -> None:
+def run_eval_trained(ckpt_dir: str, dataset_dir: str, out_path: str, crop_ablation: str = "none", subdir: str = "stage2_final", max_new_tokens: int = 56) -> None:
     import numpy as np
     import torch
     from native_3dgs_llm import (
@@ -467,7 +467,7 @@ def run_eval_trained(ckpt_dir: str, dataset_dir: str, out_path: str, crop_ablati
     def eval_split(rows: list[dict[str, Any]], name: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         recs, lats = [], []
         for idx, r in enumerate(rows):
-            pred, ms = infer_one(packed[r["scene_id"]], r["perm"], r["yaw_deg"], r["question"])
+            pred, ms = infer_one(packed[r["scene_id"]], r["perm"], r["yaw_deg"], r["question"], max_new_tokens)
             sc = score_prediction(r, pred)
             lats.append(ms)
             recs.append({
@@ -555,8 +555,9 @@ def main() -> None:
     ap.add_argument("--out", default="/content/eval_v3_3a_trained.json")
     ap.add_argument("--crop_ablation", choices=["none", "zero"], default="none", help="zero = blank the crop vector to measure how much the model relies on it")
     ap.add_argument("--subdir", default="stage2_final", help="Checkpoint folder inside --ckpt_dir")
+    ap.add_argument("--max_new_tokens", type=int, default=56, help="v3.5 direction answers show their working and need about 180")
     args = ap.parse_args()
-    run_eval_trained(args.ckpt_dir, args.dataset_dir, args.out, args.crop_ablation, args.subdir)
+    run_eval_trained(args.ckpt_dir, args.dataset_dir, args.out, args.crop_ablation, args.subdir, args.max_new_tokens)
 
 
 if __name__ == "__main__":

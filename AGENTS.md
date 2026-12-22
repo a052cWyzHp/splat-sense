@@ -134,13 +134,15 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 | `gates_v3_4.py` / `compare_v3_4.py` | v3.4 pass/fail gates / v3.3C vs. v3.4 comparison and chart |
 | `probe_direction_v3_4.py` | Tests whether direction is missing from the tokens or unused by the LLM |
 | `test_v3_4_gpu.py` | Live GPU checks for the `fp32` projector and coordinate loss |
+| `worked_directions_v3_5.py` / `dev_check_v3_5.py` | v3.5 direction answers that show their working / scoring on new training-room questions |
+| `gates_v3_5.py` / `compare_v3_5.py` | v3.4 gates plus two stricter checks / v3.4 vs. v3.5 comparison and chart |
 | `test_v3_3a_gpu.py` | Live GPU unit test (non-zero gradients, `0.0` reload difference) |
 | `train_native_3dgs_llm.ipynb` | Two-stage Colab Pro `L4` trainer (Stage 1 projector-only, Stage 2 projector + `Qwen3-4B` QLoRA) |
 | `eval_native_3dgs_llm.ipynb` | Zero-API, zero-2D-render evaluator producing merged JSON & 3-way comparison chart |
 | `spatial_3dgs_v2_reasoning.ipynb` | v2.1 active 3D spatial reasoning agent (RANSAC floor alignment, BEV de-overlap, deterministic 3D math, `orchard_farm` mode, `viser`) |
 | `video_to_3dgs_colab.ipynb` | Video-to-3DGS builder (`VGGT-1B + gsplat` pose-free / `COLMAP + gsplat`, blur rejection) |
 | `spatial_3dgs_prototype.ipynb` | v1 multi-view 3DGS + SAM 2.1 + FlashSplat lookup prototype |
-| `verify_notebook.py` | Pure-Python portable verification suite (25 tests: AST, JSON, 3D math, unit-cube bounds, leakage guard, doc placeholder checks) |
+| `verify_notebook.py` | Pure-Python portable verification suite (27 tests: AST, JSON, 3D math, unit-cube bounds, leakage guard, doc placeholder checks) |
 | `README.md` | Public overview, Colab badges, visual highlights, 3-way tables, credits |
 | `COLAB_GUIDE.md` | Colab Pro setup, backends, and troubleshooting |
 | `research_findings.md` | Foundational 3D grounding, language fields, and 3D MLLM literature survey |
@@ -185,11 +187,12 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 
 ## Active Handoff State
 
-- **Handoff Direction:** Claude Code (`v3.4` complete) → **paused for the user's approval**
+- **Handoff Direction:** Claude Code (`v3.4` complete; `v3.5` approved and **training, no results yet**)
 - **Timestamp:** `2026-12-22` (local, UTC+8)
 - **(a) Completed in This Session:**
   - **v3.3A, v3.3B, v3.3C:** trained, evaluated, and reported (`iteration3_3a_report.md`, `iteration3_3b_report.md`, `iteration3_3c_report.md`).
   - **v3.4** (position-token repair on Qwen3-0.6B): trained, evaluated, and gated. Token-swap and shuffled-distance gates passed; the direction gate failed. Reported in `iteration3_4_report.md`.
+  - **v3.5 (in progress, 0.6B only):** retrains Stage 2 with direction answers that show their working. Code is committed; there is no evaluation yet.
 - **(b) Latest Commit / Tag & Checkpoints:**
   - **Code:** tip of `main` (latest tag is still `v3.2.0`).
   - **v3.4 (Qwen3-0.6B):** `/content/checkpoints_v3_4/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_4_checkpoints/stage2_final/`. Colab scripts are in `/content/v34/`.
@@ -206,7 +209,8 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
   - Color is worse in v3.3A and v3.3B than in v3.2 (ScanNet `62.50%` → `37.50%` → `31.25%`); the cause has not been isolated.
   - 4 of the 8 held-out objects have labels that never appear in training.
   - `colab-mcp` closes its socket if one cell prints more than about 1 MB. Keep single outputs under 500 KB. If the link drops, call `open_colab_browser_connection` again; the VM keeps running.
-- **(d) Exact Next Task (needs the user's approval; do not touch Qwen3-4B or GRPO before it):**
-  1. On the 0.6B model, change the deterministic direction answers so the model writes the three objects' coordinates and the bearing first and the direction last. Keep all other v3.4 settings.
-  2. Rerun the three gates in `gates_v3_4.py`. All three must pass.
-  3. Then apply the repair to `Qwen3-4B` and rerun GRPO (`run_grpo_v3_3b.py`).
+- **(d) Exact Next Task (do not touch Qwen3-4B or GRPO without the user's approval):**
+  1. Two Stage 2 pilots are running on Colab: `/content/v35_pilots/short/` and `/content/v35_pilots/steps/` (logs `/content/v35_short.log`, `/content/v35_steps.log`; scripts in `/content/v35/`; both reuse v3.4's Stage 1).
+  2. Pick the format by exact accuracy on `dev_fresh.jsonl` (`/content/dev_v3_5_*.json`); within 3 points, take `short`. v3.4 scores `31.5%` there, the same as always answering "directly in front".
+  3. Run `diagnose_token_usage.py` on the v3.5 dataset and `run_eval_v3_3a.py --max_new_tokens 180` on the original one, then `compare_v3_5.py`. All gates in `gates_v3_5.py` must pass, including the two stricter checks.
+  4. Write `iteration3_5_report.md`, then ask before moving to Qwen3-4B or GRPO.
