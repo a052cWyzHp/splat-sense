@@ -142,6 +142,8 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 | `compare_v3_2_v3_3a.py` | Paired v3.2 vs. v3.3A comparison, significance tests, and chart |
 | `diagnose_token_usage.py` | Token-swap test: does the LLM actually read `<\|obj_sem\|>` and `<\|obj_pos\|>`? |
 | `grpo_rewards.py` / `run_grpo_v3_3b.py` | v3.3B deterministic rewards (pure Python) / GRPO trainer |
+| `run_grpo_v3_7.py` | GRPO for v3.5/v3.6 checkpoints: 180-token direction answers, step-by-step direction reward, coordinate loss kept on, save and resume |
+| `test_grpo_v3_7_cpu.py` | CPU `pytest` suite for the v3.7 rewards and trainer (tiny random model, no GPU or network) |
 | `compare_sft_vs_grpo.py` | Paired SFT vs. SFT+GRPO comparison, guess check, and chart |
 | `test_v3_3b_gpu.py` | Live GPU checks for the GRPO trainer |
 | `speed_v3_3c.py` / `quantize_w4_v3_3c.py` | v3.3C LoRA merge, HF/vLLM timing and scoring / 4-bit compression for vLLM |
@@ -210,6 +212,7 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
   - **v3.3A, v3.3B, v3.3C:** trained, evaluated, and reported (`iteration3_3a_report.md`, `iteration3_3b_report.md`, `iteration3_3c_report.md`).
   - **v3.4** (position-token repair on Qwen3-0.6B): trained, evaluated, and gated. Token-swap and shuffled-distance gates passed; the direction gate failed. Reported in `iteration3_4_report.md`.
   - **v3.5** (direction answers that show their working, Qwen3-0.6B): trained, evaluated, and gated. All three gates and both stricter checks passed. Reported in `iteration3_5_report.md`.
+  - **v3.7 GRPO code (branch `feat/v37-grpo-steps`, CPU only, not yet run on a GPU or on real v3.6 weights):** `run_grpo_v3_7.py`, the worked-steps reward in `grpo_rewards.py`, and `test_grpo_v3_7_cpu.py`. v3.6 (Qwen3-4B, v3.5 recipe) trains separately on Colab.
 - **(b) Latest Commit / Tag & Checkpoints:**
   - **Code:** tip of `main` (latest tag is still `v3.2.0`).
   - **v3.5 (Qwen3-0.6B):** `/content/v35_pilots/steps/stage2_final/`, backed up to `/content/drive/MyDrive/spatial_3dgs_v3_5_checkpoints/stage2_final/` (its `dataset/` folder holds the rewritten questions). Colab scripts are in `/content/v35/`.
@@ -230,4 +233,4 @@ Opt-in 2D-crop fusion: one best-view crop per object, encoded by frozen `google/
 - **(d) Exact Next Task (needs the user's approval; do not touch Qwen3-4B or GRPO before it):**
   1. Train `Qwen/Qwen3-4B` with the v3.5 recipe: Stage 1 and Stage 2 with `--projector_fp32 --lambda_coord 10 --coord_gain 1.0`, and Stage 2 on the `steps` dataset from `worked_directions_v3_5.py`.
   2. Run the gates in `gates_v3_5.py`, and compare held-out distance with v3.3A.
-  3. Rerun GRPO (`run_grpo_v3_3b.py`) only if the 4B model passes. Its direction reward and answer length limit must be checked against the longer format first.
+  3. Run GRPO only if the 4B model passes. Use `run_grpo_v3_7.py` (commands in its docstring), not `run_grpo_v3_3b.py`. First do a short GPU check with `--steps 2 --save_every 1 --dev_per_task 8` and a throwaway `--out_dir`.
