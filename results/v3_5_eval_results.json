@@ -1,0 +1,4423 @@
+{
+ "chart_title": "Splat-Sense v3.5: does showing the working fix direction answers?",
+ "gates": {
+  "v3_3c": {
+   "token_swap": {
+    "splits": {
+     "val_scannet": {
+      "n": 400,
+      "increase": 0.0435,
+      "ci95": [
+       0.0341,
+       0.0536
+      ],
+      "to_beat": 0.0435,
+      "by_task": {
+       "color": 0.0791,
+       "distance": 0.0254,
+       "grounding": 0.1043,
+       "nearest": 0.0172,
+       "perspective": 0.0144
+      },
+      "pass": null
+     },
+     "heldout_3dgs": {
+      "n": 80,
+      "increase": 0.1186,
+      "ci95": [
+       0.0904,
+       0.148
+      ],
+      "to_beat": 0.1186,
+      "by_task": {
+       "color": 0.2149,
+       "distance": 0.0728,
+       "grounding": 0.1941,
+       "nearest": 0.1258,
+       "perspective": 0.0507
+      },
+      "pass": null
+     }
+    },
+    "pass": null
+   },
+   "direction_collapse": {
+    "splits": {
+     "val_scannet": {
+      "n": 32,
+      "answers": {
+       "directly in front": 32
+      },
+      "truth": {
+       "directly to the left": 8,
+       "directly in front": 8,
+       "front-right": 6,
+       "back-right": 3,
+       "directly to the right": 3,
+       "front-left": 3,
+       "directly behind": 1
+      },
+      "exact": 0.25,
+      "within_45": 0.5312,
+      "exact_if_shuffled": 0.25,
+      "p_better_than_shuffled": 1.0
+     },
+     "heldout_3dgs": {
+      "n": 18,
+      "answers": {
+       "directly in front": 18
+      },
+      "truth": {
+       "front-right": 6,
+       "front-left": 5,
+       "back-left": 2,
+       "directly to the left": 2,
+       "directly to the right": 1,
+       "directly behind": 1,
+       "directly in front": 1
+      },
+      "exact": 0.0556,
+      "within_45": 0.6667,
+      "exact_if_shuffled": 0.0556,
+      "p_better_than_shuffled": 1.0
+     }
+    },
+    "most_common": "directly in front",
+    "most_common_share": 1.0,
+    "answers_total": 50,
+    "pass": false
+   },
+   "shuffled_distance": {
+    "splits": {
+     "val_scannet": {
+      "n": 32,
+      "mae": 0.2795,
+      "mae_shuffled": 0.3458,
+      "p": 0.0107,
+      "corr": 0.33,
+      "mae_best_constant": 0.2935,
+      "pass": true
+     },
+     "heldout_3dgs": {
+      "n": 22,
+      "mae": 0.3251,
+      "mae_shuffled": 0.3467,
+      "p": 0.0935,
+      "corr": 0.082,
+      "mae_best_constant": 0.2863,
+      "pass": false
+     }
+    },
+    "pass": false
+   },
+   "all_pass": false
+  },
+  "v3_4": {
+   "token_swap": {
+    "splits": {
+     "val_scannet": {
+      "n": 400,
+      "increase": 0.1967,
+      "ci95": [
+       0.1603,
+       0.2341
+      ],
+      "to_beat": 0.0435,
+      "by_task": {
+       "color": 0.0091,
+       "distance": 0.0558,
+       "grounding": 0.7665,
+       "nearest": 0.0562,
+       "perspective": 0.0006
+      },
+      "pass": true
+     },
+     "heldout_3dgs": {
+      "n": 80,
+      "increase": 0.2668,
+      "ci95": [
+       0.1627,
+       0.3794
+      ],
+      "to_beat": 0.1186,
+      "by_task": {
+       "color": -0.0084,
+       "distance": 0.055,
+       "grounding": 1.1093,
+       "nearest": 0.0443,
+       "perspective": -0.0216
+      },
+      "pass": true
+     }
+    },
+    "pass": true
+   },
+   "direction_collapse": {
+    "splits": {
+     "val_scannet": {
+      "n": 32,
+      "answers": {
+       "directly in front": 32
+      },
+      "truth": {
+       "directly to the left": 8,
+       "directly in front": 8,
+       "front-right": 6,
+       "back-right": 3,
+       "directly to the right": 3,
+       "front-left": 3,
+       "directly behind": 1
+      },
+      "exact": 0.25,
+      "within_45": 0.5312,
+      "exact_if_shuffled": 0.25,
+      "p_better_than_shuffled": 1.0
+     },
+     "heldout_3dgs": {
+      "n": 18,
+      "answers": {
+       "directly in front": 17,
+       "front-right": 1
+      },
+      "truth": {
+       "front-right": 6,
+       "front-left": 5,
+       "back-left": 2,
+       "directly to the left": 2,
+       "directly to the right": 1,
+       "directly behind": 1,
+       "directly in front": 1
+      },
+      "exact": 0.0556,
+      "within_45": 0.6111,
+      "exact_if_shuffled": 0.0708,
+      "p_better_than_shuffled": 0.9483
+     }
+    },
+    "most_common": "directly in front",
+    "most_common_share": 0.98,
+    "answers_total": 50,
+    "pass": false
+   },
+   "shuffled_distance": {
+    "splits": {
+     "val_scannet": {
+      "n": 32,
+      "mae": 0.1592,
+      "mae_shuffled": 0.376,
+      "p": 0.0001,
+      "corr": 0.873,
+      "mae_best_constant": 0.2935,
+      "pass": true
+     },
+     "heldout_3dgs": {
+      "n": 22,
+      "mae": 0.1358,
+      "mae_shuffled": 0.3567,
+      "p": 0.0001,
+      "corr": 0.871,
+      "mae_best_constant": 0.2863,
+      "pass": true
+     }
+    },
+    "pass": true
+   },
+   "all_pass": false,
+   "strict": {
+    "token_swap_without_direction": {
+     "splits": {
+      "val_scannet": {
+       "n": 305,
+       "increase": 0.2578,
+       "ci95": [
+        0.2129,
+        0.3047
+       ],
+       "to_beat": 0.0526,
+       "pass": true
+      },
+      "heldout_3dgs": {
+       "n": 62,
+       "increase": 0.3505,
+       "ci95": [
+        0.2235,
+        0.4885
+       ],
+       "to_beat": 0.1383,
+       "pass": true
+      }
+     },
+     "pass": true
+    },
+    "real_directions": {
+     "splits": {
+      "val_scannet": {
+       "exact": 0.25,
+       "p": 1.0,
+       "pass": false
+      },
+      "heldout_3dgs": {
+       "exact": 0.0556,
+       "p": 0.9483,
+       "pass": false
+      }
+     },
+     "pass": false
+    }
+   },
+   "all_pass_strict": false
+  },
+  "v3_5": {
+   "token_swap": {
+    "splits": {
+     "val_scannet": {
+      "n": 400,
+      "increase": 0.6388,
+      "ci95": [
+       0.5718,
+       0.708
+      ],
+      "to_beat": 0.0435,
+      "by_task": {
+       "color": -0.0029,
+       "distance": 0.1017,
+       "grounding": 1.5204,
+       "nearest": 0.1165,
+       "perspective": 1.0609
+      },
+      "pass": true
+     },
+     "heldout_3dgs": {
+      "n": 80,
+      "increase": 0.7048,
+      "ci95": [
+       0.5339,
+       0.8819
+      ],
+      "to_beat": 0.1186,
+      "by_task": {
+       "color": -0.0291,
+       "distance": 0.0285,
+       "grounding": 1.7779,
+       "nearest": 0.0873,
+       "perspective": 1.2647
+      },
+      "pass": true
+     }
+    },
+    "pass": true
+   },
+   "direction_collapse": {
+    "splits": {
+     "val_scannet": {
+      "n": 32,
+      "answers": {
+       "directly in front": 8,
+       "directly to the left": 7,
+       "directly to the right": 5,
+       "back-right": 4,
+       "front-right": 4,
+       "front-left": 3,
+       "back-left": 1
+      },
+      "truth": {
+       "directly to the left": 8,
+       "directly in front": 8,
+       "front-right": 6,
+       "back-right": 3,
+       "directly to the right": 3,
+       "front-left": 3,
+       "directly behind": 1
+      },
+      "exact": 0.875,
+      "within_45": 0.9375,
+      "exact_if_shuffled": 0.1758,
+      "p_better_than_shuffled": 0.0001
+     },
+     "heldout_3dgs": {
+      "n": 18,
+      "answers": {
+       "front-left": 5,
+       "front-right": 5,
+       "directly to the left": 3,
+       "directly in front": 2,
+       "directly to the right": 1,
+       "directly behind": 1,
+       "back-left": 1
+      },
+      "truth": {
+       "front-right": 6,
+       "front-left": 5,
+       "back-left": 2,
+       "directly to the left": 2,
+       "directly to the right": 1,
+       "directly behind": 1,
+       "directly in front": 1
+      },
+      "exact": 0.8889,
+      "within_45": 1.0,
+      "exact_if_shuffled": 0.2069,
+      "p_better_than_shuffled": 0.0001
+     }
+    },
+    "most_common": "directly to the left",
+    "most_common_share": 0.2,
+    "answers_total": 50,
+    "pass": true
+   },
+   "shuffled_distance": {
+    "splits": {
+     "val_scannet": {
+      "n": 32,
+      "mae": 0.1094,
+      "mae_shuffled": 0.3961,
+      "p": 0.0001,
+      "corr": 0.919,
+      "mae_best_constant": 0.2935,
+      "pass": true
+     },
+     "heldout_3dgs": {
+      "n": 22,
+      "mae": 0.1746,
+      "mae_shuffled": 0.3903,
+      "p": 0.0001,
+      "corr": 0.845,
+      "mae_best_constant": 0.2863,
+      "pass": true
+     }
+    },
+    "pass": true
+   },
+   "all_pass": true,
+   "strict": {
+    "token_swap_without_direction": {
+     "splits": {
+      "val_scannet": {
+       "n": 305,
+       "increase": 0.5073,
+       "ci95": [
+        0.4263,
+        0.5914
+       ],
+       "to_beat": 0.0526,
+       "pass": true
+      },
+      "heldout_3dgs": {
+       "n": 62,
+       "increase": 0.5422,
+       "ci95": [
+        0.3427,
+        0.7596
+       ],
+       "to_beat": 0.1383,
+       "pass": true
+      }
+     },
+     "pass": true
+    },
+    "real_directions": {
+     "splits": {
+      "val_scannet": {
+       "exact": 0.875,
+       "p": 0.0001,
+       "pass": true
+      },
+      "heldout_3dgs": {
+       "exact": 0.8889,
+       "p": 0.0001,
+       "pass": true
+      }
+     },
+     "pass": true
+    }
+   },
+   "all_pass_strict": true
+  }
+ },
+ "comparison": {
+  "heldout_3dgs": {
+   "grounding": {
+    "label": "Grounding",
+    "n": 18,
+    "v3_4": 0.1111,
+    "v3_5": 0.0556,
+    "fixed": 0,
+    "broken": 1,
+    "mcnemar_p": 1.0,
+    "ci_v3_4": [
+     0.031018868453582787,
+     0.3280024486660421
+    ],
+    "ci_v3_5": [
+     0.009874935830924525,
+     0.2575779980200754
+    ]
+   },
+   "grounding_fwd": {
+    "label": "Grounding: name the object",
+    "n": 11,
+    "v3_4": 0.0,
+    "v3_5": 0.0,
+    "fixed": 0,
+    "broken": 0,
+    "mcnemar_p": 1.0,
+    "ci_v3_4": [
+     2.7755575615628914e-17,
+     0.2588400172488141
+    ],
+    "ci_v3_5": [
+     2.7755575615628914e-17,
+     0.2588400172488141
+    ]
+   },
+   "grounding_rev": {
+    "label": "Grounding: find the ID",
+    "n": 7,
+    "v3_4": 0.2857,
+    "v3_5": 0.1429,
+    "fixed": 0,
+    "broken": 1,
+    "mcnemar_p": 1.0,
+    "ci_v3_4": [
+     0.0822171657090155,
+     0.6410709098517873
+    ],
+    "ci_v3_5": [
+     0.02567895594897479,
+     0.51313450331903
+    ]
+   },
+   "grounding_syn": {
+    "label": "Grounding, synonyms accepted",
+    "n": 18,
+    "v3_4": 0.1111,
+    "v3_5": 0.1667,
+    "fixed": 2,
+    "broken": 1,
+    "mcnemar_p": 1.0,
+    "ci_v3_4": [
+     0.031018868453582787,
+     0.3280024486660421
+    ],
+    "ci_v3_5": [
+     0.05836470400465757,
+     0.39222499638359243
+    ]
+   },
+   "dist_n025": {
+    "label": "Distance within 0.25 norm",
+    "n": 22,
+    "v3_4": 0.8182,
+    "v3_5": 0.6364,
+    "fixed": 0,
+    "broken": 4,
+    "mcnemar_p": 0.125,
+    "ci_v3_4": [
+     0.6148297802336213,
+     0.9269323397589488
+    ],
+    "ci_v3_5": [
+     0.4295134934371804,
+     0.802670272273921
+    ]
+   },
+   "dist_r05": {
+    "label": "Distance within 0.5 raw",
+    "n": 22,
+    "v3_4": 1.0,
+    "v3_5": 1.0,
+    "fixed": 0,
+    "broken": 0,
+    "mcnemar_p": 1.0,
+    "ci_v3_4": [
+     0.8513404742740388,
+     1.0
+    ],
+    "ci_v3_5": [
+     0.8513404742740388,
+     1.0
+    ]
+   },
+   "dist_r10": {
+    "label": "Distance within 1.0 raw",
+    "n": 22,
+    "v3_4": 1.0,
+    "v3_5": 1.0,
+    "fixed": 0,
+    "broken": 0,
+    "mcnemar_p": 1.0,
+    "ci_v3_4": [
+     0.8513404742740388,
+     1.0
+    ],
+    "ci_v3_5": [
+     0.8513404742740388,
+     1.0
+    ]
+   },
+   "nearest": {
+    "label": "Nearest object",
+    "n": 14,
+    "v3_4": 0.5714,
+    "v3_5": 0.5,
+    "fixed": 1,
+    "broken": 2,
+    "mcnemar_p": 1.0,
+    "ci_v3_4": [
+     0.3259026690286936,
+     0.7861949006959948
+    ],
+    "ci_v3_5": [
+     0.2679886791947528,
+     0.7320113208052472
+    ]
+   },
+   "oct": {
+    "label": "8-octant exact",
+    "n": 18,
+    "v3_4": 0.0556,
+    "v3_5": 0.8889,
+    "fixed": 15,
+    "broken": 0,
+    "mcnemar_p": 0.0001,
+    "ci_v3_4": [
+     0.009874935830924525,
+     0.2575779980200754
+    ],
+    "ci_v3_5": [
+     0.6719975513339578,
+     0.9689811315464172
+    ]
+   },
+   "oct45": {
+    "label": "8-octant within 45\u00b0",
+    "n": 18,
+    "v3_4": 0.6111,
+    "v3_5": 1.0,
+    "fixed": 7,
+    "broken": 0,
+    "mcnemar_p": 0.0156,
+    "ci_v3_4": [
+     0.3861866858065617,
+     0.7969500807306884
+    ],
+    "ci_v3_5": [
+     0.8241154494176252,
+     1.0
+    ]
+   },
+   "color": {
+    "label": "Color",
+    "n": 8,
+    "v3_4": 0.0,
+    "v3_5": 0.125,
+    "fixed": 1,
+    "broken": 0,
+    "mcnemar_p": 1.0,
+    "ci_v3_4": [
+     0.0,
+     0.3244156195108769
+    ],
+    "ci_v3_5": [
+     0.02241690886329617,
+     0.4708948057698615
+    ]
+   },
+   "norm_mae": {
+    "label": "Distance MAE, norm",
+    "n": 22,
+    "v3_4": 0.1358,
+    "v3_5": 0.1746,
+    "diff": 0.0388,
+    "diff_ci95": [
+     0.0134,
+     0.0661
+    ]
+   },
+   "raw_mae": {
+    "label": "Distance MAE, raw",
+    "n": 22,
+    "v3_4": 0.1203,
+    "v3_5": 0.1544,
+    "diff": 0.0341,
+    "diff_ci95": [
+     0.0106,
+     0.0569
+    ]
+   },
+   "bearing_mae": {
+    "label": "Bearing MAE, deg",
+    "n": 18,
+    "v3_4": 67.2167,
+    "v3_5": 5.7611,
+    "diff": -61.4556,
+    "diff_ci95": [
+     -76.4226,
+     -46.8547
+    ]
+   }
+  },
+  "val_scannet": {
+   "grounding": {
+    "label": "Grounding",
+    "n": 32,
+    "v3_4": 0.375,
+    "v3_5": 0.3438,
+    "fixed": 1,
+    "broken": 2,
+    "mcnemar_p": 1.0,
+    "ci_v3_4": [
+     0.2293366846595921,
+     0.5474589941047487
+    ],
+    "ci_v3_5": [
+     0.20410233354328552,
+     0.5168922649121406
+    ]
+   },
+   "grounding_fwd": {
+    "label": "Grounding: name the object",
+    "n": 20,
+    "v3_4": 0.45,
+    "v3_5": 0.45,
+    "fixed": 0,
+    "broken": 0,
+    "mcnemar_p": 1.0,
+    "ci_v3_4": [
+     0.25819502085709295,
+     0.6579179916924003
+    ],
+    "ci_v3_5": [
+     0.25819502085709295,
+     0.6579179916924003
+    ]
+   },
+   "grounding_rev": {
+    "label": "Grounding: find the ID",
+    "n": 12,
+    "v3_4": 0.25,
+    "v3_5": 0.1667,
+    "fixed": 1,
+    "broken": 2,
+    "mcnemar_p": 1.0,
+    "ci_v3_4": [
+     0.08894003962896138,
+     0.53231033912066
+    ],
+    "ci_v3_5": [
+     0.04696414761482223,
+     0.44803635738467273
+    ]
+   },
+   "grounding_syn": {
+    "label": "Grounding, synonyms accepted",
+    "n": 32,
+    "v3_4": 0.375,
+    "v3_5": 0.3438,
+    "fixed": 1,
+    "broken": 2,
+    "mcnemar_p": 1.0,
+    "ci_v3_4": [
+     0.2293366846595921,
+     0.5474589941047487
+    ],
+    "ci_v3_5": [
+     0.20410233354328552,
+     0.5168922649121406
+    ]
+   },
+   "dist_n025": {
+    "label": "Distance within 0.25 norm",
+    "n": 32,
+    "v3_4": 0.875,
+    "v3_5": 0.9062,
+    "fixed": 4,
+    "broken": 3,
+    "mcnemar_p": 1.0,
+    "ci_v3_4": [
+     0.7193135021517204,
+     0.950299461555257
+    ],
+    "ci_v3_5": [
+     0.7578150066422116,
+     0.9675990373736805
+    ]
+   },
+   "dist_r05": {
+    "label": "Distance within 0.5 raw",
+    "n": 32,
+    "v3_4": 0.5312,
+    "v3_5": 0.7188,
+    "fixed": 9,
+    "broken": 3,
+    "mcnemar_p": 0.146,
+    "ci_v3_4": [
+     0.3644923793257382,
+     0.6913087009831766
+    ],
+    "ci_v3_5": [
+     0.546251630618882,
+     0.8443559315435214
+    ]
+   },
+   "dist_r10": {
+    "label": "Distance within 1.0 raw",
+    "n": 32,
+    "v3_4": 0.9375,
+    "v3_5": 1.0,
+    "fixed": 2,
+    "broken": 0,
+    "mcnemar_p": 0.5,
+    "ci_v3_4": [
+     0.7985253275199642,
+     0.9826897968048427
+    ],
+    "ci_v3_5": [
+     0.8928172849426366,
+     1.0
+    ]
+   },
+   "nearest": {
+    "label": "Nearest object",
+    "n": 32,
+    "v3_4": 0.5,
+    "v3_5": 0.5625,
+    "fixed": 8,
+    "broken": 6,
+    "mcnemar_p": 0.7905,
+    "ci_v3_4": [
+     0.33630614316859386,
+     0.6636938568314061
+    ],
+    "ci_v3_5": [
+     0.3932530203122613,
+     0.7183491403055682
+    ]
+   },
+   "oct": {
+    "label": "8-octant exact",
+    "n": 32,
+    "v3_4": 0.25,
+    "v3_5": 0.875,
+    "fixed": 20,
+    "broken": 0,
+    "mcnemar_p": 0.0,
+    "ci_v3_4": [
+     0.1325224398262155,
+     0.42106891770246624
+    ],
+    "ci_v3_5": [
+     0.7193135021517204,
+     0.950299461555257
+    ]
+   },
+   "oct45": {
+    "label": "8-octant within 45\u00b0",
+    "n": 32,
+    "v3_4": 0.5312,
+    "v3_5": 0.9375,
+    "fixed": 14,
+    "broken": 1,
+    "mcnemar_p": 0.001,
+    "ci_v3_4": [
+     0.3644923793257382,
+     0.6913087009831766
+    ],
+    "ci_v3_5": [
+     0.7985253275199642,
+     0.9826897968048427
+    ]
+   },
+   "color": {
+    "label": "Color",
+    "n": 32,
+    "v3_4": 0.4375,
+    "v3_5": 0.3438,
+    "fixed": 1,
+    "broken": 4,
+    "mcnemar_p": 0.375,
+    "ci_v3_4": [
+     0.2816508596944317,
+     0.6067469796877387
+    ],
+    "ci_v3_5": [
+     0.20410233354328552,
+     0.5168922649121406
+    ]
+   },
+   "norm_mae": {
+    "label": "Distance MAE, norm",
+    "n": 32,
+    "v3_4": 0.1592,
+    "v3_5": 0.1094,
+    "diff": -0.0498,
+    "diff_ci95": [
+     -0.0921,
+     -0.0069
+    ]
+   },
+   "raw_mae": {
+    "label": "Distance MAE, raw",
+    "n": 32,
+    "v3_4": 0.5136,
+    "v3_5": 0.3259,
+    "diff": -0.1877,
+    "diff_ci95": [
+     -0.3247,
+     -0.0554
+    ]
+   },
+   "bearing_mae": {
+    "label": "Bearing MAE, deg",
+    "n": 32,
+    "v3_4": 62.6188,
+    "v3_5": 8.1531,
+    "diff": -54.4656,
+    "diff_ci95": [
+     -68.0001,
+     -40.4466
+    ]
+   }
+  }
+ },
+ "formula_on_tokens": {
+  "val_scannet": 0.9375,
+  "heldout_3dgs": 0.8889
+ },
+ "v3_4_eval": {
+  "version": "v3.4",
+  "ckpt_dir": "/content/checkpoints_v3_4",
+  "crop_ablation": "none",
+  "load_time_s": 9.7,
+  "peak_vram_gb": 1.24,
+  "safety_pre": {
+   "use_2d_crop_fusion": true,
+   "api_keys_cleared": true,
+   "forbidden_modules_loaded": [],
+   "openrouter_api_calls": 0,
+   "gemini_api_calls": 0,
+   "renders_2d_count": 0
+  },
+  "safety_post": {
+   "use_2d_crop_fusion": true,
+   "api_keys_cleared": true,
+   "forbidden_modules_loaded": [],
+   "openrouter_api_calls": 0,
+   "gemini_api_calls": 0,
+   "renders_2d_count": 4491
+  },
+  "heldout_3dgs_metrics": {
+   "n_total": 80,
+   "grounding_n": 18,
+   "grounding_acc": 0.1111,
+   "grounding_synonym_acc": 0.1111,
+   "grounding_strict_acc": 0.1111,
+   "grounding_fwd_acc": 0.0,
+   "grounding_rev_acc": 0.2857,
+   "distance_n": 22,
+   "distance_parse_rate": 1.0,
+   "distance_norm_mae": 0.1358,
+   "distance_norm_within_0_25_acc": 0.8182,
+   "distance_mae": 0.1203,
+   "distance_within_0_5_acc": 1.0,
+   "distance_within_1_0_acc": 1.0,
+   "nearest_n": 14,
+   "nearest_acc": 0.5714,
+   "perspective_n": 18,
+   "perspective_parse_rate": 1.0,
+   "perspective_exact_acc": 0.0556,
+   "perspective_adj_acc": 0.6111,
+   "perspective_bearing_mae_deg": 67.22,
+   "color_n": 8,
+   "color_acc": 0.0,
+   "mean_latency_ms": 2909.8,
+   "median_latency_ms": 3018.8
+  },
+  "val_scannet_metrics": {
+   "n_total": 160,
+   "grounding_n": 32,
+   "grounding_acc": 0.375,
+   "grounding_synonym_acc": 0.375,
+   "grounding_strict_acc": 0.375,
+   "grounding_fwd_acc": 0.45,
+   "grounding_rev_acc": 0.25,
+   "distance_n": 32,
+   "distance_parse_rate": 1.0,
+   "distance_norm_mae": 0.1592,
+   "distance_norm_within_0_25_acc": 0.875,
+   "distance_mae": 0.5136,
+   "distance_within_0_5_acc": 0.5312,
+   "distance_within_1_0_acc": 0.9375,
+   "nearest_n": 32,
+   "nearest_acc": 0.5,
+   "perspective_n": 32,
+   "perspective_parse_rate": 1.0,
+   "perspective_exact_acc": 0.25,
+   "perspective_adj_acc": 0.5312,
+   "perspective_bearing_mae_deg": 62.62,
+   "color_n": 32,
+   "color_acc": 0.4375,
+   "mean_latency_ms": 2863.2,
+   "median_latency_ms": 3143.2
+  },
+  "heldout_transcripts": [
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [2] and [0]?",
+    "gt_answer": "Distance from [2] (computer monitor) to [0] (bed) is 0.91 units.",
+    "pred_answer": "Distance from [2] (shelf) to [0] (globe) is 0.90 units.",
+    "latency_ms": 3071.8,
+    "score": {
+     "parsed": true,
+     "pred_norm": 0.9,
+     "gt_norm": 0.9116,
+     "norm_abs_err": 0.0116,
+     "norm_within_0_25": true,
+     "pred_raw": 0.9897,
+     "gt_raw": 1.0025,
+     "raw_abs_err": 0.0128,
+     "raw_within_0_5": true,
+     "raw_within_1_0": true,
+     "scene_scale": 1.09968
+    }
+   },
+   {
+    "scene_id": "my_room",
+    "task": "color",
+    "question": "What is the dominant color of [3]?",
+    "gt_answer": "[3] (air conditioner) is gray.",
+    "pred_answer": "[3] (bag) is black.",
+    "latency_ms": 1254.5,
+    "score": {
+     "correct": false,
+     "pred_color": "black",
+     "gt_color": "gray"
+    }
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "perspective",
+    "question": "If I stand at [3] facing [1], where is [2] relative to me?",
+    "gt_answer": "[2] (air conditioner) is directly to the right (3 o'clock, bearing +86.2 deg).",
+    "pred_answer": "[2] (window) is directly in front (12 o'clock, bearing +11.3 deg).",
+    "latency_ms": 3037.3,
+    "score": {
+     "correct": false,
+     "adjacent_correct": false,
+     "parsed": true,
+     "bearing_err": 74.9,
+     "pred_oct": "directly in front",
+     "gt_oct": "directly to the right"
+    }
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "color",
+    "question": "What is the dominant color of [0]?",
+    "gt_answer": "[0] (sofa) is beige.",
+    "pred_answer": "[0] (stool) is brown.",
+    "latency_ms": 1345.0,
+    "score": {
+     "correct": false,
+     "pred_color": "brown",
+     "gt_color": "beige"
+    }
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [1] and [3]?",
+    "gt_answer": "Distance from [1] (staircase) to [3] (chandelier) is 1.17 units.",
+    "pred_answer": "Distance from [1] (chair) to [3] (window) is 1.10 units.",
+    "latency_ms": 2944.9,
+    "score": {
+     "parsed": true,
+     "pred_norm": 1.1,
+     "gt_norm": 1.167,
+     "norm_abs_err": 0.067,
+     "norm_within_0_25": true,
+     "pred_raw": 0.7554,
+     "gt_raw": 0.8014,
+     "raw_abs_err": 0.046,
+     "raw_within_0_5": true,
+     "raw_within_1_0": true,
+     "scene_scale": 0.6867
+    }
+   },
+   {
+    "scene_id": "my_room",
+    "task": "nearest",
+    "question": "Which is closer to [2]: [0] or [3]?",
+    "gt_answer": "[0] (bed) is closer to [2] at 0.91 units (vs 1.80).",
+    "pred_answer": "[0] (shirt) is closer to [2] at 0.70 units (vs 1.10).",
+    "latency_ms": 3487.0,
+    "score": {
+     "correct": true,
+     "pred_id": 0,
+     "gt_id": 0
+    }
+   },
+   {
+    "scene_id": "my_room",
+    "task": "grounding",
+    "question": "What object is [0] and where is it located?",
+    "gt_answer": "[0] is a bed at (0.16, 0.35, 0.21).",
+    "pred_answer": "[0] is a jacket at (0.16, 0.36, 0.16).",
+    "latency_ms": 3175.5,
+    "score": {
+     "correct": false,
+     "strict_correct": false,
+     "synonym_correct": false,
+     "subtask": "fwd_label"
+    }
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the air conditioner?",
+    "gt_answer": "The air conditioner is [2] at (-0.36, -0.60, -0.11).",
+    "pred_answer": "The air conditioner is [1] at (0.79, 0.05, -0.05).",
+    "latency_ms": 3288.6,
+    "score": {
+     "correct": false,
+     "strict_correct": false,
+     "synonym_correct": false,
+     "subtask": "rev_id"
+    }
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "nearest",
+    "question": "Which is closer to [2]: [0] or [1]?",
+    "gt_answer": "[0] (sofa) is closer to [2] at 0.73 units (vs 1.37).",
+    "pred_answer": "[0] (stool) is closer to [2] at 0.90 units (vs 1.10).",
+    "latency_ms": 3504.3,
+    "score": {
+     "correct": true,
+     "pred_id": 0,
+     "gt_id": 0
+    }
+   },
+   {
+    "scene_id": "my_room",
+    "task": "perspective",
+    "question": "If I stand at [1] facing [2], where is [3] relative to me?",
+    "gt_answer": "[3] (air conditioner) is directly to the left (9 o'clock, bearing -102.8 deg).",
+    "pred_answer": "[3] (bag) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "latency_ms": 2855.3,
+    "score": {
+     "correct": false,
+     "adjacent_correct": false,
+     "parsed": true,
+     "bearing_err": 101.7,
+     "pred_oct": "directly in front",
+     "gt_oct": "directly to the left"
+    }
+   }
+  ],
+  "appleB_gt": {
+   "n_clusters": 6,
+   "ripeness": [
+    "ripe",
+    "ripe",
+    "ripe",
+    "ripe",
+    "ripe",
+    "ripe"
+   ],
+   "redness": [
+    0.628,
+    0.567,
+    0.572,
+    0.681,
+    0.652,
+    0.488
+   ],
+   "num_pts": [
+    2059,
+    949,
+    346,
+    139,
+    103,
+    91
+   ],
+   "scene_scale": 0.3169
+  },
+  "appleB_transcripts": [
+   {
+    "question": "Summarize the apple ripeness counts and identify the ripest apple ID.",
+    "pred_answer": "Total 12: 4 ripe, 4 turning, 4 unripe. Ripest is [3] (redness +0.58).",
+    "latency_ms": 4317.9
+   },
+   {
+    "question": "Is apple [0] ripe, turning, or unripe?",
+    "pred_answer": "Apple [0] is turning (redness index +0.09).",
+    "latency_ms": 2128.7
+   },
+   {
+    "question": "Is apple [5] ripe, turning, or unripe?",
+    "pred_answer": "Apple [5] is ripe (redness index +0.52).",
+    "latency_ms": 2123.1
+   }
+  ]
+ },
+ "v3_5_eval": {
+  "version": "v3.5-steps",
+  "ckpt_dir": "/content/v35_pilots/steps",
+  "crop_ablation": "none",
+  "load_time_s": 9.1,
+  "peak_vram_gb": 1.24,
+  "safety_pre": {
+   "use_2d_crop_fusion": true,
+   "api_keys_cleared": true,
+   "forbidden_modules_loaded": [],
+   "openrouter_api_calls": 0,
+   "gemini_api_calls": 0,
+   "renders_2d_count": 0
+  },
+  "safety_post": {
+   "use_2d_crop_fusion": true,
+   "api_keys_cleared": true,
+   "forbidden_modules_loaded": [],
+   "openrouter_api_calls": 0,
+   "gemini_api_calls": 0,
+   "renders_2d_count": 4491
+  },
+  "heldout_3dgs_metrics": {
+   "n_total": 80,
+   "grounding_n": 18,
+   "grounding_acc": 0.0556,
+   "grounding_synonym_acc": 0.1667,
+   "grounding_strict_acc": 0.0556,
+   "grounding_fwd_acc": 0.0,
+   "grounding_rev_acc": 0.1429,
+   "distance_n": 22,
+   "distance_parse_rate": 1.0,
+   "distance_norm_mae": 0.1746,
+   "distance_norm_within_0_25_acc": 0.6364,
+   "distance_mae": 0.1544,
+   "distance_within_0_5_acc": 1.0,
+   "distance_within_1_0_acc": 1.0,
+   "nearest_n": 14,
+   "nearest_acc": 0.5,
+   "perspective_n": 18,
+   "perspective_parse_rate": 1.0,
+   "perspective_exact_acc": 0.8889,
+   "perspective_adj_acc": 1.0,
+   "perspective_bearing_mae_deg": 5.76,
+   "color_n": 8,
+   "color_acc": 0.125,
+   "mean_latency_ms": 5265.1,
+   "median_latency_ms": 3233.8
+  },
+  "val_scannet_metrics": {
+   "n_total": 160,
+   "grounding_n": 32,
+   "grounding_acc": 0.3438,
+   "grounding_synonym_acc": 0.3438,
+   "grounding_strict_acc": 0.3438,
+   "grounding_fwd_acc": 0.45,
+   "grounding_rev_acc": 0.1667,
+   "distance_n": 32,
+   "distance_parse_rate": 1.0,
+   "distance_norm_mae": 0.1094,
+   "distance_norm_within_0_25_acc": 0.9062,
+   "distance_mae": 0.3259,
+   "distance_within_0_5_acc": 0.7188,
+   "distance_within_1_0_acc": 1.0,
+   "nearest_n": 32,
+   "nearest_acc": 0.5625,
+   "perspective_n": 32,
+   "perspective_parse_rate": 1.0,
+   "perspective_exact_acc": 0.875,
+   "perspective_adj_acc": 0.9375,
+   "perspective_bearing_mae_deg": 8.15,
+   "color_n": 32,
+   "color_acc": 0.3438,
+   "mean_latency_ms": 4916.0,
+   "median_latency_ms": 3271.2
+  },
+  "heldout_transcripts": [
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [2] and [0]?",
+    "gt_answer": "Distance from [2] (computer monitor) to [0] (bed) is 0.91 units.",
+    "pred_answer": "Distance from [2] (cart) to [0] (computer tower) is 0.94 units.",
+    "latency_ms": 3175.8,
+    "score": {
+     "parsed": true,
+     "pred_norm": 0.94,
+     "gt_norm": 0.9116,
+     "norm_abs_err": 0.0284,
+     "norm_within_0_25": true,
+     "pred_raw": 1.0337,
+     "gt_raw": 1.0025,
+     "raw_abs_err": 0.0312,
+     "raw_within_0_5": true,
+     "raw_within_1_0": true,
+     "scene_scale": 1.09968
+    }
+   },
+   {
+    "scene_id": "my_room",
+    "task": "color",
+    "question": "What is the dominant color of [3]?",
+    "gt_answer": "[3] (air conditioner) is gray.",
+    "pred_answer": "[3] (window) is gray.",
+    "latency_ms": 1303.9,
+    "score": {
+     "correct": true,
+     "pred_color": "gray",
+     "gt_color": "gray"
+    }
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "perspective",
+    "question": "If I stand at [3] facing [1], where is [2] relative to me?",
+    "gt_answer": "[2] (air conditioner) is directly to the right (3 o'clock, bearing +86.2 deg).",
+    "pred_answer": "[3] at (-0.34, 0.33), [1] at (0.70, 0.25), [2] at (-0.36, -0.57). Facing (1.04, -0.08) heading -5 deg. Target (-0.02, -0.90) heading -91 deg. Bearing 86 deg, 3 o'clock: [2] (window) is directly to the right.",
+    "latency_ms": 13286.4,
+    "score": {
+     "correct": true,
+     "adjacent_correct": true,
+     "parsed": true,
+     "bearing_err": 0.20000000000000284,
+     "pred_oct": "directly to the right",
+     "gt_oct": "directly to the right"
+    }
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "color",
+    "question": "What is the dominant color of [0]?",
+    "gt_answer": "[0] (sofa) is beige.",
+    "pred_answer": "[0] (cabinet) is brown.",
+    "latency_ms": 1370.5,
+    "score": {
+     "correct": false,
+     "pred_color": "brown",
+     "gt_color": "beige"
+    }
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [1] and [3]?",
+    "gt_answer": "Distance from [1] (staircase) to [3] (chandelier) is 1.17 units.",
+    "pred_answer": "Distance from [1] (stool) to [3] (window) is 1.12 units.",
+    "latency_ms": 3070.2,
+    "score": {
+     "parsed": true,
+     "pred_norm": 1.12,
+     "gt_norm": 1.167,
+     "norm_abs_err": 0.047,
+     "norm_within_0_25": true,
+     "pred_raw": 0.7691,
+     "gt_raw": 0.8014,
+     "raw_abs_err": 0.0323,
+     "raw_within_0_5": true,
+     "raw_within_1_0": true,
+     "scene_scale": 0.6867
+    }
+   },
+   {
+    "scene_id": "my_room",
+    "task": "nearest",
+    "question": "Which is closer to [2]: [0] or [3]?",
+    "gt_answer": "[0] (bed) is closer to [2] at 0.91 units (vs 1.80).",
+    "pred_answer": "[3] (file cabinet) is closer to [2] at 1.17 units (vs 1.27).",
+    "latency_ms": 3537.5,
+    "score": {
+     "correct": false,
+     "pred_id": 3,
+     "gt_id": 0
+    }
+   },
+   {
+    "scene_id": "my_room",
+    "task": "grounding",
+    "question": "What object is [0] and where is it located?",
+    "gt_answer": "[0] is a bed at (0.16, 0.35, 0.21).",
+    "pred_answer": "[0] is a computer tower at (0.13, 0.35, -0.09).",
+    "latency_ms": 3342.3,
+    "score": {
+     "correct": false,
+     "strict_correct": false,
+     "synonym_correct": false,
+     "subtask": "fwd_label"
+    }
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the air conditioner?",
+    "gt_answer": "The air conditioner is [2] at (-0.36, -0.60, -0.11).",
+    "pred_answer": "The air conditioner is [3] at (-0.34, 0.33, -0.09).",
+    "latency_ms": 3377.8,
+    "score": {
+     "correct": false,
+     "strict_correct": false,
+     "synonym_correct": false,
+     "subtask": "rev_id"
+    }
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "nearest",
+    "question": "Which is closer to [2]: [0] or [1]?",
+    "gt_answer": "[0] (sofa) is closer to [2] at 0.73 units (vs 1.37).",
+    "pred_answer": "[0] (cabinet) is closer to [2] at 0.70 units (vs 1.09).",
+    "latency_ms": 3642.4,
+    "score": {
+     "correct": true,
+     "pred_id": 0,
+     "gt_id": 0
+    }
+   },
+   {
+    "scene_id": "my_room",
+    "task": "perspective",
+    "question": "If I stand at [1] facing [2], where is [3] relative to me?",
+    "gt_answer": "[3] (air conditioner) is directly to the left (9 o'clock, bearing -102.8 deg).",
+    "pred_answer": "[1] at (-0.22, 0.25), [2] at (-0.67, -0.06), [3] at (0.72, -0.54). Facing (-0.45, -0.31) heading -146 deg. Target (0.94, -0.79) heading -39 deg. Bearing -107 deg, 8 o'clock: [3] (window) is directly to the left.",
+    "latency_ms": 13448.9,
+    "score": {
+     "correct": true,
+     "adjacent_correct": true,
+     "parsed": true,
+     "bearing_err": 4.200000000000003,
+     "pred_oct": "directly to the left",
+     "gt_oct": "directly to the left"
+    }
+   }
+  ],
+  "appleB_gt": {
+   "n_clusters": 6,
+   "ripeness": [
+    "ripe",
+    "ripe",
+    "ripe",
+    "ripe",
+    "ripe",
+    "ripe"
+   ],
+   "redness": [
+    0.628,
+    0.567,
+    0.572,
+    0.681,
+    0.652,
+    0.488
+   ],
+   "num_pts": [
+    2059,
+    949,
+    346,
+    139,
+    103,
+    91
+   ],
+   "scene_scale": 0.3169
+  },
+  "appleB_transcripts": [
+   {
+    "question": "Summarize the apple ripeness counts and identify the ripest apple ID.",
+    "pred_answer": "Total 6: 2 ripe, 2 turning, 2 unripe. Ripest is [3] (redness +0.58).",
+    "latency_ms": 4088.9
+   },
+   {
+    "question": "Is apple [0] ripe, turning, or unripe?",
+    "pred_answer": "Apple [0] is ripe (redness index +0.53).",
+    "latency_ms": 2077.2
+   },
+   {
+    "question": "Is apple [5] ripe, turning, or unripe?",
+    "pred_answer": "Apple [5] is unripe (redness index -0.45).",
+    "latency_ms": 2203.5
+   }
+  ]
+ },
+ "token_usage_diagnostic": {
+  "v3_4": {
+   "train": {
+    "normal": {
+     "ALL": 0.2695,
+     "color": 0.1314,
+     "distance": 0.178,
+     "grounding": 0.3845,
+     "nearest": 0.2835,
+     "perspective": 0.321,
+     "ripeness": 0.1923
+    },
+    "pos_scrambled": {
+     "ALL": 0.4267,
+     "color": 0.1349,
+     "distance": 0.2141,
+     "grounding": 1.165,
+     "nearest": 0.3522,
+     "perspective": 0.3215,
+     "ripeness": 0.196
+    },
+    "sem_scrambled": {
+     "ALL": 0.9345,
+     "color": 1.5845,
+     "distance": 1.0581,
+     "grounding": 0.6664,
+     "nearest": 0.8937,
+     "perspective": 0.7925,
+     "ripeness": 0.1917
+    },
+    "crop_scrambled": {
+     "ALL": 0.5435,
+     "color": 0.8078,
+     "distance": 0.5627,
+     "grounding": 0.4725,
+     "nearest": 0.4895,
+     "perspective": 0.5103,
+     "ripeness": 0.1944
+    }
+   },
+   "val_scannet": {
+    "normal": {
+     "ALL": 0.424,
+     "color": 0.3464,
+     "distance": 0.3887,
+     "grounding": 0.4958,
+     "nearest": 0.4281,
+     "perspective": 0.4196
+    },
+    "pos_scrambled": {
+     "ALL": 0.6207,
+     "color": 0.3555,
+     "distance": 0.4444,
+     "grounding": 1.2624,
+     "nearest": 0.4843,
+     "perspective": 0.4202
+    },
+    "sem_scrambled": {
+     "ALL": 0.8125,
+     "color": 1.0469,
+     "distance": 0.9755,
+     "grounding": 0.6662,
+     "nearest": 0.8069,
+     "perspective": 0.6955
+    },
+    "crop_scrambled": {
+     "ALL": 0.5816,
+     "color": 0.632,
+     "distance": 0.6351,
+     "grounding": 0.5725,
+     "nearest": 0.5718,
+     "perspective": 0.5237
+    }
+   },
+   "heldout_3dgs": {
+    "normal": {
+     "ALL": 0.8595,
+     "color": 1.1813,
+     "distance": 1.0883,
+     "grounding": 0.6204,
+     "nearest": 0.7439,
+     "perspective": 0.7657
+    },
+    "pos_scrambled": {
+     "ALL": 1.1263,
+     "color": 1.1729,
+     "distance": 1.1433,
+     "grounding": 1.7297,
+     "nearest": 0.7883,
+     "perspective": 0.7441
+    },
+    "sem_scrambled": {
+     "ALL": 0.8507,
+     "color": 1.2747,
+     "distance": 0.9582,
+     "grounding": 0.6269,
+     "nearest": 0.8229,
+     "perspective": 0.7764
+    },
+    "crop_scrambled": {
+     "ALL": 0.9611,
+     "color": 1.2921,
+     "distance": 1.2035,
+     "grounding": 0.6861,
+     "nearest": 0.9223,
+     "perspective": 0.8228
+    }
+   }
+  },
+  "v3_5": {
+   "train": {
+    "normal": {
+     "ALL": 0.2056,
+     "color": 0.1589,
+     "distance": 0.1772,
+     "grounding": 0.3289,
+     "nearest": 0.2791,
+     "perspective": 0.1323,
+     "ripeness": 0.2261
+    },
+    "pos_scrambled": {
+     "ALL": 0.8702,
+     "color": 0.1607,
+     "distance": 0.2514,
+     "grounding": 1.8527,
+     "nearest": 0.4148,
+     "perspective": 1.3242,
+     "ripeness": 0.2139
+    },
+    "sem_scrambled": {
+     "ALL": 0.7399,
+     "color": 1.5472,
+     "distance": 1.0346,
+     "grounding": 0.597,
+     "nearest": 0.8564,
+     "perspective": 0.2367,
+     "ripeness": 0.2246
+    },
+    "crop_scrambled": {
+     "ALL": 0.4256,
+     "color": 0.7717,
+     "distance": 0.5471,
+     "grounding": 0.414,
+     "nearest": 0.4888,
+     "perspective": 0.177,
+     "ripeness": 0.2184
+    }
+   },
+   "val_scannet": {
+    "normal": {
+     "ALL": 0.3346,
+     "color": 0.3551,
+     "distance": 0.3666,
+     "grounding": 0.4061,
+     "nearest": 0.4061,
+     "perspective": 0.1657
+    },
+    "pos_scrambled": {
+     "ALL": 0.9734,
+     "color": 0.3522,
+     "distance": 0.4682,
+     "grounding": 1.9266,
+     "nearest": 0.5226,
+     "perspective": 1.2266
+    },
+    "sem_scrambled": {
+     "ALL": 0.6442,
+     "color": 0.927,
+     "distance": 0.9172,
+     "grounding": 0.5668,
+     "nearest": 0.769,
+     "perspective": 0.2186
+    },
+    "crop_scrambled": {
+     "ALL": 0.4888,
+     "color": 0.6352,
+     "distance": 0.6553,
+     "grounding": 0.4968,
+     "nearest": 0.5614,
+     "perspective": 0.1903
+    }
+   },
+   "heldout_3dgs": {
+    "normal": {
+     "ALL": 0.79,
+     "color": 1.252,
+     "distance": 1.1153,
+     "grounding": 0.6979,
+     "nearest": 0.8381,
+     "perspective": 0.2419
+    },
+    "pos_scrambled": {
+     "ALL": 1.4948,
+     "color": 1.2229,
+     "distance": 1.1438,
+     "grounding": 2.4757,
+     "nearest": 0.9254,
+     "perspective": 1.5066
+    },
+    "sem_scrambled": {
+     "ALL": 0.8055,
+     "color": 1.3292,
+     "distance": 1.0662,
+     "grounding": 0.7089,
+     "nearest": 0.9321,
+     "perspective": 0.2522
+    },
+    "crop_scrambled": {
+     "ALL": 0.8674,
+     "color": 1.3929,
+     "distance": 1.196,
+     "grounding": 0.7671,
+     "nearest": 0.9599,
+     "perspective": 0.2604
+    }
+   }
+  }
+ },
+ "style_pilots": {
+  "v3_5_short": {
+   "dev_fresh": {
+    "n_direction": 200,
+    "exact": 0.315,
+    "within_45": 0.705,
+    "answers": {
+     "directly in front": 200
+    },
+    "truth": {
+     "directly in front": 63,
+     "front-right": 42,
+     "front-left": 36,
+     "directly to the left": 18,
+     "directly to the right": 16,
+     "back-left": 15,
+     "back-right": 7,
+     "directly behind": 3
+    },
+    "n_distance": 100,
+    "distance_mae": 0.0875,
+    "mean_step_error": {
+     "parsed": 1.0,
+     "coord": 0.0197,
+     "facing": null,
+     "target": null,
+     "subtraction_ok": null,
+     "bearing": 54.33
+    }
+   },
+   "training": {
+    "version": "v3.5-short",
+    "projector_dtype": "fp32",
+    "lambda_coord": 10.0,
+    "coord_head": "bounded",
+    "coord_gain": 1.0,
+    "projector_type": "disentangled_2tok",
+    "d_sem_in": 1798,
+    "use_2d_crop_fusion": true,
+    "crop2d_encoder": "google/siglip2-base-patch16-224",
+    "aug_prob": 0.3,
+    "dataset_dir": "/content/v3_5_dataset_short",
+    "seed": 42,
+    "d_pos_in": 150,
+    "d_hidden": 1024,
+    "d_llm": 1024,
+    "position_token_final": {
+     "train": {
+      "scenes": 258,
+      "spread": 0.7334,
+      "coord_rmse": 0.033,
+      "coord_r2": 0.9878
+     },
+     "val_scannet": {
+      "scenes": 5,
+      "spread": 0.6891,
+      "coord_rmse": 0.0314,
+      "coord_r2": 0.9875
+     },
+     "heldout_3dgs": {
+      "scenes": 2,
+      "spread": 0.755,
+      "coord_rmse": 0.049,
+      "coord_r2": 0.9768
+     }
+    },
+    "position_token_log": [
+     {
+      "step": 0,
+      "scenes": 60,
+      "spread": 0.7023,
+      "coord_rmse": 0.0529,
+      "coord_r2": 0.9675
+     },
+     {
+      "step": 1,
+      "scenes": 60,
+      "spread": 0.7023,
+      "coord_rmse": 0.0529,
+      "coord_r2": 0.9676
+     },
+     {
+      "step": 125,
+      "scenes": 60,
+      "spread": 0.7221,
+      "coord_rmse": 0.0424,
+      "coord_r2": 0.9791
+     },
+     {
+      "step": 250,
+      "scenes": 60,
+      "spread": 0.7313,
+      "coord_rmse": 0.0374,
+      "coord_r2": 0.9838
+     },
+     {
+      "step": 375,
+      "scenes": 60,
+      "spread": 0.727,
+      "coord_rmse": 0.0365,
+      "coord_r2": 0.9846
+     },
+     {
+      "step": 500,
+      "scenes": 60,
+      "spread": 0.7251,
+      "coord_rmse": 0.0344,
+      "coord_r2": 0.9863
+     },
+     {
+      "step": 625,
+      "scenes": 60,
+      "spread": 0.7213,
+      "coord_rmse": 0.0331,
+      "coord_r2": 0.9873
+     },
+     {
+      "step": 750,
+      "scenes": 60,
+      "spread": 0.7241,
+      "coord_rmse": 0.0324,
+      "coord_r2": 0.9879
+     },
+     {
+      "step": 875,
+      "scenes": 60,
+      "spread": 0.7211,
+      "coord_rmse": 0.0318,
+      "coord_r2": 0.9883
+     },
+     {
+      "step": 1000,
+      "scenes": 60,
+      "spread": 0.7216,
+      "coord_rmse": 0.0316,
+      "coord_r2": 0.9885
+     }
+    ],
+    "stage": 2,
+    "model_id": "Qwen/Qwen3-0.6B",
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "trainable_sem_proj_params": 4736525,
+    "trainable_pos_proj_params": 1358125,
+    "trainable_projector_params": 6094650,
+    "trainable_lora_params": 20185088,
+    "total_opt_steps": 1000,
+    "train_samples": 32000,
+    "total_time_s": 4261.3,
+    "peak_vram_gb": 4.85,
+    "loss_log": [
+     {
+      "step": 1,
+      "loss": 2.1518,
+      "coord_mse": 0.00241,
+      "elapsed_s": 7.1
+     },
+     {
+      "step": 25,
+      "loss": 1.2063,
+      "coord_mse": 0.003335,
+      "elapsed_s": 111.6
+     },
+     {
+      "step": 50,
+      "loss": 0.6526,
+      "coord_mse": 0.00269,
+      "elapsed_s": 218.4
+     },
+     {
+      "step": 75,
+      "loss": 0.6033,
+      "coord_mse": 0.002595,
+      "elapsed_s": 325.6
+     },
+     {
+      "step": 100,
+      "loss": 0.5848,
+      "coord_mse": 0.002192,
+      "elapsed_s": 432.6
+     },
+     {
+      "step": 125,
+      "loss": 0.5661,
+      "coord_mse": 0.00199,
+      "elapsed_s": 540.0
+     },
+     {
+      "step": 150,
+      "loss": 0.552,
+      "coord_mse": 0.001936,
+      "elapsed_s": 644.7
+     },
+     {
+      "step": 175,
+      "loss": 0.5316,
+      "coord_mse": 0.001918,
+      "elapsed_s": 749.7
+     },
+     {
+      "step": 200,
+      "loss": 0.5206,
+      "coord_mse": 0.001725,
+      "elapsed_s": 855.5
+     },
+     {
+      "step": 225,
+      "loss": 0.5134,
+      "coord_mse": 0.001754,
+      "elapsed_s": 961.1
+     },
+     {
+      "step": 250,
+      "loss": 0.4946,
+      "coord_mse": 0.00145,
+      "elapsed_s": 1068.2
+     },
+     {
+      "step": 275,
+      "loss": 0.4722,
+      "coord_mse": 0.00165,
+      "elapsed_s": 1177.9
+     },
+     {
+      "step": 300,
+      "loss": 0.4515,
+      "coord_mse": 0.001479,
+      "elapsed_s": 1282.3
+     },
+     {
+      "step": 325,
+      "loss": 0.424,
+      "coord_mse": 0.001589,
+      "elapsed_s": 1386.3
+     },
+     {
+      "step": 350,
+      "loss": 0.4157,
+      "coord_mse": 0.001479,
+      "elapsed_s": 1493.1
+     },
+     {
+      "step": 375,
+      "loss": 0.3914,
+      "coord_mse": 0.001529,
+      "elapsed_s": 1598.5
+     },
+     {
+      "step": 400,
+      "loss": 0.3789,
+      "coord_mse": 0.001432,
+      "elapsed_s": 1704.9
+     },
+     {
+      "step": 425,
+      "loss": 0.3614,
+      "coord_mse": 0.001421,
+      "elapsed_s": 1809.6
+     },
+     {
+      "step": 450,
+      "loss": 0.3557,
+      "coord_mse": 0.001389,
+      "elapsed_s": 1916.2
+     },
+     {
+      "step": 475,
+      "loss": 0.3484,
+      "coord_mse": 0.001386,
+      "elapsed_s": 2023.5
+     },
+     {
+      "step": 500,
+      "loss": 0.3345,
+      "coord_mse": 0.001376,
+      "elapsed_s": 2129.3
+     },
+     {
+      "step": 525,
+      "loss": 0.3275,
+      "coord_mse": 0.001299,
+      "elapsed_s": 2236.8
+     },
+     {
+      "step": 550,
+      "loss": 0.316,
+      "coord_mse": 0.001286,
+      "elapsed_s": 2343.6
+     },
+     {
+      "step": 575,
+      "loss": 0.3129,
+      "coord_mse": 0.001228,
+      "elapsed_s": 2447.6
+     },
+     {
+      "step": 600,
+      "loss": 0.3126,
+      "coord_mse": 0.001234,
+      "elapsed_s": 2554.5
+     },
+     {
+      "step": 625,
+      "loss": 0.3063,
+      "coord_mse": 0.001292,
+      "elapsed_s": 2661.2
+     },
+     {
+      "step": 650,
+      "loss": 0.2965,
+      "coord_mse": 0.00119,
+      "elapsed_s": 2770.1
+     },
+     {
+      "step": 675,
+      "loss": 0.2886,
+      "coord_mse": 0.00108,
+      "elapsed_s": 2877.6
+     },
+     {
+      "step": 700,
+      "loss": 0.2854,
+      "coord_mse": 0.001171,
+      "elapsed_s": 2983.2
+     },
+     {
+      "step": 725,
+      "loss": 0.2785,
+      "coord_mse": 0.001114,
+      "elapsed_s": 3091.1
+     },
+     {
+      "step": 750,
+      "loss": 0.276,
+      "coord_mse": 0.001179,
+      "elapsed_s": 3195.1
+     },
+     {
+      "step": 775,
+      "loss": 0.2673,
+      "coord_mse": 0.001137,
+      "elapsed_s": 3301.7
+     },
+     {
+      "step": 800,
+      "loss": 0.2612,
+      "coord_mse": 0.001094,
+      "elapsed_s": 3410.1
+     },
+     {
+      "step": 825,
+      "loss": 0.259,
+      "coord_mse": 0.001125,
+      "elapsed_s": 3516.3
+     },
+     {
+      "step": 850,
+      "loss": 0.2505,
+      "coord_mse": 0.001167,
+      "elapsed_s": 3621.0
+     },
+     {
+      "step": 875,
+      "loss": 0.2565,
+      "coord_mse": 0.001152,
+      "elapsed_s": 3728.3
+     },
+     {
+      "step": 900,
+      "loss": 0.247,
+      "coord_mse": 0.001063,
+      "elapsed_s": 3837.4
+     },
+     {
+      "step": 925,
+      "loss": 0.2412,
+      "coord_mse": 0.001171,
+      "elapsed_s": 3942.4
+     },
+     {
+      "step": 950,
+      "loss": 0.2471,
+      "coord_mse": 0.001261,
+      "elapsed_s": 4049.4
+     },
+     {
+      "step": 975,
+      "loss": 0.2397,
+      "coord_mse": 0.001166,
+      "elapsed_s": 4155.3
+     },
+     {
+      "step": 1000,
+      "loss": 0.236,
+      "coord_mse": 0.001059,
+      "elapsed_s": 4261.1
+     }
+    ]
+   }
+  },
+  "v3_5_steps": {
+   "dev_fresh": {
+    "n_direction": 200,
+    "exact": 0.9,
+    "within_45": 1.0,
+    "answers": {
+     "directly in front": 59,
+     "front-right": 44,
+     "front-left": 34,
+     "directly to the left": 21,
+     "directly to the right": 18,
+     "back-left": 11,
+     "back-right": 7,
+     "directly behind": 6
+    },
+    "truth": {
+     "directly in front": 63,
+     "front-right": 42,
+     "front-left": 36,
+     "directly to the left": 18,
+     "directly to the right": 16,
+     "back-left": 15,
+     "back-right": 7,
+     "directly behind": 3
+    },
+    "n_distance": 100,
+    "distance_mae": 0.1465,
+    "mean_step_error": {
+     "parsed": 1.0,
+     "coord": 0.0242,
+     "facing": 2.265,
+     "target": 2.24,
+     "subtraction_ok": 0.9,
+     "bearing": 3.92
+    }
+   },
+   "training": {
+    "version": "v3.5-steps",
+    "projector_dtype": "fp32",
+    "lambda_coord": 10.0,
+    "coord_head": "bounded",
+    "coord_gain": 1.0,
+    "projector_type": "disentangled_2tok",
+    "d_sem_in": 1798,
+    "use_2d_crop_fusion": true,
+    "crop2d_encoder": "google/siglip2-base-patch16-224",
+    "aug_prob": 0.3,
+    "dataset_dir": "/content/v3_5_dataset_steps",
+    "seed": 42,
+    "d_pos_in": 150,
+    "d_hidden": 1024,
+    "d_llm": 1024,
+    "position_token_final": {
+     "train": {
+      "scenes": 258,
+      "spread": 0.7259,
+      "coord_rmse": 0.0319,
+      "coord_r2": 0.9885
+     },
+     "val_scannet": {
+      "scenes": 5,
+      "spread": 0.6803,
+      "coord_rmse": 0.0302,
+      "coord_r2": 0.9884
+     },
+     "heldout_3dgs": {
+      "scenes": 2,
+      "spread": 0.7472,
+      "coord_rmse": 0.0489,
+      "coord_r2": 0.9769
+     }
+    },
+    "position_token_log": [
+     {
+      "step": 0,
+      "scenes": 60,
+      "spread": 0.7023,
+      "coord_rmse": 0.0529,
+      "coord_r2": 0.9675
+     },
+     {
+      "step": 1,
+      "scenes": 60,
+      "spread": 0.7023,
+      "coord_rmse": 0.0529,
+      "coord_r2": 0.9675
+     },
+     {
+      "step": 125,
+      "scenes": 60,
+      "spread": 0.7199,
+      "coord_rmse": 0.0418,
+      "coord_r2": 0.9798
+     },
+     {
+      "step": 250,
+      "scenes": 60,
+      "spread": 0.7215,
+      "coord_rmse": 0.0365,
+      "coord_r2": 0.9846
+     },
+     {
+      "step": 375,
+      "scenes": 60,
+      "spread": 0.7199,
+      "coord_rmse": 0.0347,
+      "coord_r2": 0.9861
+     },
+     {
+      "step": 500,
+      "scenes": 60,
+      "spread": 0.7245,
+      "coord_rmse": 0.0343,
+      "coord_r2": 0.9864
+     },
+     {
+      "step": 625,
+      "scenes": 60,
+      "spread": 0.7138,
+      "coord_rmse": 0.0321,
+      "coord_r2": 0.9881
+     },
+     {
+      "step": 750,
+      "scenes": 60,
+      "spread": 0.7161,
+      "coord_rmse": 0.0311,
+      "coord_r2": 0.9888
+     },
+     {
+      "step": 875,
+      "scenes": 60,
+      "spread": 0.7137,
+      "coord_rmse": 0.0306,
+      "coord_r2": 0.9891
+     },
+     {
+      "step": 1000,
+      "scenes": 60,
+      "spread": 0.7138,
+      "coord_rmse": 0.0304,
+      "coord_r2": 0.9893
+     }
+    ],
+    "stage": 2,
+    "model_id": "Qwen/Qwen3-0.6B",
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "trainable_sem_proj_params": 4736525,
+    "trainable_pos_proj_params": 1358125,
+    "trainable_projector_params": 6094650,
+    "trainable_lora_params": 20185088,
+    "total_opt_steps": 1000,
+    "train_samples": 32000,
+    "total_time_s": 4584.3,
+    "peak_vram_gb": 5.48,
+    "loss_log": [
+     {
+      "step": 1,
+      "loss": 2.2488,
+      "coord_mse": 0.00241,
+      "elapsed_s": 7.2
+     },
+     {
+      "step": 25,
+      "loss": 1.3015,
+      "coord_mse": 0.003331,
+      "elapsed_s": 124.7
+     },
+     {
+      "step": 50,
+      "loss": 0.6004,
+      "coord_mse": 0.002678,
+      "elapsed_s": 244.3
+     },
+     {
+      "step": 75,
+      "loss": 0.5143,
+      "coord_mse": 0.00258,
+      "elapsed_s": 365.3
+     },
+     {
+      "step": 100,
+      "loss": 0.4914,
+      "coord_mse": 0.002155,
+      "elapsed_s": 486.1
+     },
+     {
+      "step": 125,
+      "loss": 0.4749,
+      "coord_mse": 0.001934,
+      "elapsed_s": 607.4
+     },
+     {
+      "step": 150,
+      "loss": 0.4681,
+      "coord_mse": 0.001879,
+      "elapsed_s": 725.1
+     },
+     {
+      "step": 175,
+      "loss": 0.4452,
+      "coord_mse": 0.001855,
+      "elapsed_s": 844.5
+     },
+     {
+      "step": 200,
+      "loss": 0.4396,
+      "coord_mse": 0.001673,
+      "elapsed_s": 963.3
+     },
+     {
+      "step": 225,
+      "loss": 0.4278,
+      "coord_mse": 0.001697,
+      "elapsed_s": 1081.2
+     },
+     {
+      "step": 250,
+      "loss": 0.4082,
+      "coord_mse": 0.001399,
+      "elapsed_s": 1202.3
+     },
+     {
+      "step": 275,
+      "loss": 0.3991,
+      "coord_mse": 0.001572,
+      "elapsed_s": 1325.4
+     },
+     {
+      "step": 300,
+      "loss": 0.3945,
+      "coord_mse": 0.001372,
+      "elapsed_s": 1444.3
+     },
+     {
+      "step": 325,
+      "loss": 0.3786,
+      "coord_mse": 0.001433,
+      "elapsed_s": 1560.9
+     },
+     {
+      "step": 350,
+      "loss": 0.3655,
+      "coord_mse": 0.0013,
+      "elapsed_s": 1680.8
+     },
+     {
+      "step": 375,
+      "loss": 0.341,
+      "coord_mse": 0.001378,
+      "elapsed_s": 1799.8
+     },
+     {
+      "step": 400,
+      "loss": 0.3359,
+      "coord_mse": 0.00133,
+      "elapsed_s": 1918.6
+     },
+     {
+      "step": 425,
+      "loss": 0.3237,
+      "coord_mse": 0.001348,
+      "elapsed_s": 2034.8
+     },
+     {
+      "step": 450,
+      "loss": 0.3059,
+      "coord_mse": 0.001299,
+      "elapsed_s": 2152.2
+     },
+     {
+      "step": 475,
+      "loss": 0.2932,
+      "coord_mse": 0.001325,
+      "elapsed_s": 2272.6
+     },
+     {
+      "step": 500,
+      "loss": 0.2877,
+      "coord_mse": 0.00133,
+      "elapsed_s": 2392.1
+     },
+     {
+      "step": 525,
+      "loss": 0.2751,
+      "coord_mse": 0.001246,
+      "elapsed_s": 2513.3
+     },
+     {
+      "step": 550,
+      "loss": 0.2637,
+      "coord_mse": 0.001226,
+      "elapsed_s": 2633.0
+     },
+     {
+      "step": 575,
+      "loss": 0.2628,
+      "coord_mse": 0.001178,
+      "elapsed_s": 2753.3
+     },
+     {
+      "step": 600,
+      "loss": 0.257,
+      "coord_mse": 0.001163,
+      "elapsed_s": 2872.4
+     },
+     {
+      "step": 625,
+      "loss": 0.2562,
+      "coord_mse": 0.001214,
+      "elapsed_s": 2991.0
+     },
+     {
+      "step": 650,
+      "loss": 0.2418,
+      "coord_mse": 0.001127,
+      "elapsed_s": 3112.9
+     },
+     {
+      "step": 675,
+      "loss": 0.2333,
+      "coord_mse": 0.001013,
+      "elapsed_s": 3232.1
+     },
+     {
+      "step": 700,
+      "loss": 0.2377,
+      "coord_mse": 0.001104,
+      "elapsed_s": 3349.5
+     },
+     {
+      "step": 725,
+      "loss": 0.2294,
+      "coord_mse": 0.001045,
+      "elapsed_s": 3471.2
+     },
+     {
+      "step": 750,
+      "loss": 0.2315,
+      "coord_mse": 0.001105,
+      "elapsed_s": 3586.6
+     },
+     {
+      "step": 775,
+      "loss": 0.2158,
+      "coord_mse": 0.001066,
+      "elapsed_s": 3705.8
+     },
+     {
+      "step": 800,
+      "loss": 0.2159,
+      "coord_mse": 0.001029,
+      "elapsed_s": 3826.8
+     },
+     {
+      "step": 825,
+      "loss": 0.2133,
+      "coord_mse": 0.001059,
+      "elapsed_s": 3946.4
+     },
+     {
+      "step": 850,
+      "loss": 0.2003,
+      "coord_mse": 0.001097,
+      "elapsed_s": 4065.5
+     },
+     {
+      "step": 875,
+      "loss": 0.2031,
+      "coord_mse": 0.00108,
+      "elapsed_s": 4186.0
+     },
+     {
+      "step": 900,
+      "loss": 0.1984,
+      "coord_mse": 0.000993,
+      "elapsed_s": 4290.9
+     },
+     {
+      "step": 925,
+      "loss": 0.1946,
+      "coord_mse": 0.0011,
+      "elapsed_s": 4370.8
+     },
+     {
+      "step": 950,
+      "loss": 0.1959,
+      "coord_mse": 0.001189,
+      "elapsed_s": 4444.8
+     },
+     {
+      "step": 975,
+      "loss": 0.1894,
+      "coord_mse": 0.001098,
+      "elapsed_s": 4514.3
+     },
+     {
+      "step": 1000,
+      "loss": 0.1897,
+      "coord_mse": 0.000992,
+      "elapsed_s": 4584.3
+     }
+    ]
+   }
+  }
+ },
+ "dev_fresh_v3_4": {
+  "n_direction": 200,
+  "exact": 0.315,
+  "within_45": 0.7,
+  "answers": {
+   "directly in front": 198,
+   "front-right": 2
+  },
+  "truth": {
+   "directly in front": 63,
+   "front-right": 42,
+   "front-left": 36,
+   "directly to the left": 18,
+   "directly to the right": 16,
+   "back-left": 15,
+   "back-right": 7,
+   "directly behind": 3
+  },
+  "n_distance": 100,
+  "distance_mae": 0.2185,
+  "mean_step_error": {
+   "parsed": 0.0,
+   "coord": null,
+   "facing": null,
+   "target": null,
+   "subtraction_ok": null,
+   "bearing": null
+  }
+ },
+ "per_question": {
+  "heldout_3dgs": [
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [2] and [0]?",
+    "gt": "Distance from [2] (computer monitor) to [0] (bed) is 0.91 units.",
+    "v3_4": "Distance from [2] (shelf) to [0] (globe) is 0.90 units.",
+    "v3_5": "Distance from [2] (cart) to [0] (computer tower) is 0.94 units."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "color",
+    "question": "What is the dominant color of [3]?",
+    "gt": "[3] (air conditioner) is gray.",
+    "v3_4": "[3] (bag) is black.",
+    "v3_5": "[3] (window) is gray."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "perspective",
+    "question": "If I stand at [3] facing [1], where is [2] relative to me?",
+    "gt": "[2] (air conditioner) is directly to the right (3 o'clock, bearing +86.2 deg).",
+    "v3_4": "[2] (window) is directly in front (12 o'clock, bearing +11.3 deg).",
+    "v3_5": "[3] at (-0.34, 0.33), [1] at (0.70, 0.25), [2] at (-0.36, -0.57). Facing (1.04, -0.08) heading -5 deg. Target (-0.02, -0.90) heading -91 deg. Bearing 86 deg, 3 o'clock: [2] (window) is directly to the right."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "color",
+    "question": "What is the dominant color of [0]?",
+    "gt": "[0] (sofa) is beige.",
+    "v3_4": "[0] (stool) is brown.",
+    "v3_5": "[0] (cabinet) is brown."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "perspective",
+    "question": "If I stand at [0] facing [3], where is [2] relative to me?",
+    "gt": "[2] (air conditioner) is back-left (8 o'clock, bearing -114.6 deg).",
+    "v3_4": "[2] (window) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[0] at (-0.03, 0.06), [3] at (-0.35, 0.33), [2] at (-0.35, -0.57). Facing (-0.32, 0.27) heading 140 deg. Target (-0.32, -0.63) heading -117 deg. Bearing -103 deg, 9 o'clock: [2] (window) is directly to the left."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [1] and [3]?",
+    "gt": "Distance from [1] (staircase) to [3] (chandelier) is 1.17 units.",
+    "v3_4": "Distance from [1] (chair) to [3] (window) is 1.10 units.",
+    "v3_5": "Distance from [1] (stool) to [3] (window) is 1.12 units."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "nearest",
+    "question": "Which is closer to [2]: [0] or [3]?",
+    "gt": "[0] (bed) is closer to [2] at 0.91 units (vs 1.80).",
+    "v3_4": "[0] (shirt) is closer to [2] at 0.70 units (vs 1.10).",
+    "v3_5": "[3] (file cabinet) is closer to [2] at 1.17 units (vs 1.27)."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "grounding",
+    "question": "What object is [0] and where is it located?",
+    "gt": "[0] is a bed at (0.16, 0.35, 0.21).",
+    "v3_4": "[0] is a jacket at (0.16, 0.36, 0.16).",
+    "v3_5": "[0] is a computer tower at (0.13, 0.35, -0.09)."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the air conditioner?",
+    "gt": "The air conditioner is [2] at (-0.36, -0.60, -0.11).",
+    "v3_4": "The air conditioner is [1] at (0.79, 0.05, -0.05).",
+    "v3_5": "The air conditioner is [3] at (-0.34, 0.33, -0.09)."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "grounding",
+    "question": "What object is [1] and where is it located?",
+    "gt": "[1] is a office chair at (-0.19, 0.27, 0.40).",
+    "v3_4": "[1] is a backpack at (-0.19, 0.36, 0.36).",
+    "v3_5": "[1] is a computer tower at (-0.22, 0.26, -0.09)."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "perspective",
+    "question": "If I stand at [2] facing [1], where is [3] relative to me?",
+    "gt": "[3] (chandelier) is front-left (10 o'clock, bearing -49.9 deg).",
+    "v3_4": "[3] (window) is directly in front (12 o'clock, bearing +11.2 deg).",
+    "v3_5": "[2] at (-0.36, -0.57), [1] at (0.69, 0.25), [3] at (-0.35, 0.32). Facing (1.05, 0.82) heading 37 deg. Target (0.01, 0.89) heading 89 deg. Bearing -52 deg, 10 o'clock: [3] (window) is front-left."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "grounding",
+    "question": "What object is [3] and where is it located?",
+    "gt": "[3] is a chandelier at (-0.31, 0.35, 0.46).",
+    "v3_4": "[3] is a window at (-0.40, 0.21, 0.40).",
+    "v3_5": "[3] is a window at (-0.34, 0.33, 0.09)."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "color",
+    "question": "What is the dominant color of [2]?",
+    "gt": "[2] (computer monitor) is blue.",
+    "v3_4": "[2] (shelf) is black.",
+    "v3_5": "[2] (cart) is gray."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [3] and [1]?",
+    "gt": "Distance from [3] (air conditioner) to [1] (office chair) is 1.73 units.",
+    "v3_4": "Distance from [3] (bag) to [1] (shirt) is 1.40 units.",
+    "v3_5": "Distance from [3] (window) to [1] (computer tower) is 1.30 units."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "color",
+    "question": "What is the dominant color of [2]?",
+    "gt": "[2] (computer monitor) is blue.",
+    "v3_4": "[2] (shelf) is black.",
+    "v3_5": "[2] (cart) is gray."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "color",
+    "question": "What is the dominant color of [3]?",
+    "gt": "[3] (chandelier) is white.",
+    "v3_4": "[3] (window) is gray.",
+    "v3_5": "[3] (window) is gray."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "perspective",
+    "question": "If I stand at [1] facing [2], where is [3] relative to me?",
+    "gt": "[3] (chandelier) is front-right (1 o'clock, bearing +43.9 deg).",
+    "v3_4": "[3] (window) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[1] at (0.70, 0.25), [2] at (-0.36, -0.56), [3] at (-0.35, 0.34). Facing (-1.06, -0.81) heading -143 deg. Target (-1.05, 0.09) heading 176 deg. Bearing 41 deg, 1 o'clock: [3] (window) is front-right."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [0] and [3]?",
+    "gt": "Distance from [0] (bed) to [3] (air conditioner) is 1.48 units.",
+    "v3_4": "Distance from [0] (shirt) to [3] (bag) is 1.50 units.",
+    "v3_5": "Distance from [0] (computer tower) to [3] (computer tower) is 1.40 units."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "color",
+    "question": "What is the dominant color of [3]?",
+    "gt": "[3] (chandelier) is white.",
+    "v3_4": "[3] (window) is gray.",
+    "v3_5": "[3] (window) is gray."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [1] and [2]?",
+    "gt": "Distance from [1] (office chair) to [2] (computer monitor) is 0.59 units.",
+    "v3_4": "Distance from [1] (shirt) to [2] (shelf) is 0.70 units.",
+    "v3_5": "Distance from [1] (computer tower) to [2] (cart) is 0.60 units."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "nearest",
+    "question": "Which is closer to [2]: [0] or [1]?",
+    "gt": "[0] (sofa) is closer to [2] at 0.73 units (vs 1.37).",
+    "v3_4": "[0] (stool) is closer to [2] at 0.90 units (vs 1.10).",
+    "v3_5": "[0] (cabinet) is closer to [2] at 0.70 units (vs 1.09)."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [3] and [1]?",
+    "gt": "Distance from [3] (chandelier) to [1] (staircase) is 1.17 units.",
+    "v3_4": "Distance from [3] (window) to [1] (chair) is 1.10 units.",
+    "v3_5": "Distance from [3] (window) to [1] (stool) is 1.02 units."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "grounding",
+    "question": "What object is [3] and where is it located?",
+    "gt": "[3] is a air conditioner at (0.69, -0.56, -0.84).",
+    "v3_4": "[3] is a backpack at (0.72, -0.75, -0.65).",
+    "v3_5": "[3] is a cabinet at (0.73, -0.52, -0.12)."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [1] and [3]?",
+    "gt": "Distance from [1] (office chair) to [3] (air conditioner) is 1.73 units.",
+    "v3_4": "Distance from [1] (shirt) to [3] (bag) is 1.50 units.",
+    "v3_5": "Distance from [1] (computer tower) to [3] (computer tower) is 1.40 units."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "nearest",
+    "question": "Which object is closest to [1]?",
+    "gt": "The closest object to [1] (staircase) is [0] (sofa) at 0.84 units.",
+    "v3_4": "The closest object to [1] (chair) is [0] (stool) at 0.60 units.",
+    "v3_5": "The closest object to [1] (stool) is [0] (couch) at 0.60 units."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "grounding",
+    "question": "What object is [1] and where is it located?",
+    "gt": "[1] is a staircase at (0.73, 0.22, -0.05).",
+    "v3_4": "[1] is a chair at (0.79, 0.07, -0.07).",
+    "v3_5": "[1] is a chair at (0.70, 0.25, -0.08)."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "grounding",
+    "question": "What object is [0] and where is it located?",
+    "gt": "[0] is a sofa at (-0.05, 0.03, -0.30).",
+    "v3_4": "[0] is a ladder at (-0.09, 0.07, -0.25).",
+    "v3_5": "[0] is a couch at (-0.03, 0.07, -0.05)."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [0] and [2]?",
+    "gt": "Distance from [0] (bed) to [2] (computer monitor) is 0.91 units.",
+    "v3_4": "Distance from [0] (shirt) to [2] (shelf) is 0.90 units.",
+    "v3_5": "Distance from [0] (computer tower) to [2] (cart) is 0.95 units."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "nearest",
+    "question": "Which object is closest to [0]?",
+    "gt": "The closest object to [0] (sofa) is [2] (air conditioner) at 0.73 units.",
+    "v3_4": "The closest object to [0] (stool) is [1] (chair) at 0.50 units.",
+    "v3_5": "The closest object to [0] (cabinet) is [3] (window) at 0.30 units."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "grounding",
+    "question": "What object is [0] and where is it located?",
+    "gt": "[0] is a sofa at (-0.05, 0.03, -0.30).",
+    "v3_4": "[0] is a ladder at (-0.09, 0.07, -0.25).",
+    "v3_5": "[0] is a couch at (-0.03, 0.07, -0.05)."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "color",
+    "question": "What is the dominant color of [0]?",
+    "gt": "[0] (sofa) is beige.",
+    "v3_4": "[0] (stool) is brown.",
+    "v3_5": "[0] (cabinet) is brown."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [0] and [2]?",
+    "gt": "Distance from [0] (bed) to [2] (computer monitor) is 0.91 units.",
+    "v3_4": "Distance from [0] (shirt) to [2] (shelf) is 0.90 units.",
+    "v3_5": "Distance from [0] (computer tower) to [2] (cart) is 0.95 units."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "grounding",
+    "question": "What object is [3] and where is it located?",
+    "gt": "[3] is a chandelier at (-0.31, 0.35, 0.46).",
+    "v3_4": "[3] is a window at (-0.40, 0.21, 0.40).",
+    "v3_5": "[3] is a window at (-0.34, 0.33, 0.09)."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [2] and [0]?",
+    "gt": "Distance from [2] (computer monitor) to [0] (bed) is 0.91 units.",
+    "v3_4": "Distance from [2] (shelf) to [0] (globe) is 0.90 units.",
+    "v3_5": "Distance from [2] (cart) to [0] (computer tower) is 0.94 units."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "color",
+    "question": "What is the dominant color of [2]?",
+    "gt": "[2] (air conditioner) is white.",
+    "v3_4": "[2] (window) is gray.",
+    "v3_5": "[2] (window) is gray."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [1] and [3]?",
+    "gt": "Distance from [1] (staircase) to [3] (chandelier) is 1.17 units.",
+    "v3_4": "Distance from [1] (chair) to [3] (window) is 1.10 units.",
+    "v3_5": "Distance from [1] (stool) to [3] (window) is 1.12 units."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "nearest",
+    "question": "Which is closer to [3]: [2] or [0]?",
+    "gt": "[0] (bed) is closer to [3] at 1.48 units (vs 1.80).",
+    "v3_4": "[2] (shelf) is closer to [3] at 1.30 units (vs 1.51).",
+    "v3_5": "[2] (cart) is closer to [3] at 1.30 units (vs 1.43)."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "nearest",
+    "question": "Which object is closest to [0]?",
+    "gt": "The closest object to [0] (sofa) is [2] (air conditioner) at 0.73 units.",
+    "v3_4": "The closest object to [0] (stool) is [1] (chair) at 0.50 units.",
+    "v3_5": "The closest object to [0] (cabinet) is [3] (window) at 0.30 units."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "grounding",
+    "question": "What object is [2] and where is it located?",
+    "gt": "[2] is a air conditioner at (-0.36, -0.60, -0.11).",
+    "v3_4": "[2] is a window at (-0.31, -0.50, -0.15).",
+    "v3_5": "[2] is a window at (-0.36, -0.57, 0.12)."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [2] and [0]?",
+    "gt": "Distance from [2] (computer monitor) to [0] (bed) is 0.91 units.",
+    "v3_4": "Distance from [2] (shelf) to [0] (globe) is 0.90 units.",
+    "v3_5": "Distance from [2] (cart) to [0] (computer tower) is 0.94 units."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "nearest",
+    "question": "Which object is closest to [2]?",
+    "gt": "The closest object to [2] (computer monitor) is [1] (office chair) at 0.59 units.",
+    "v3_4": "The closest object to [2] (shelf) is [1] (shirt) at 0.40 units.",
+    "v3_5": "The closest object to [2] (cart) is [1] (computer tower) at 0.40 units."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [3] and [0]?",
+    "gt": "Distance from [3] (air conditioner) to [0] (bed) is 1.48 units.",
+    "v3_4": "Distance from [3] (bag) to [0] (shirt) is 1.40 units.",
+    "v3_5": "Distance from [3] (window) to [0] (computer tower) is 1.40 units."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "perspective",
+    "question": "If I stand at [1] facing [2], where is [3] relative to me?",
+    "gt": "[3] (air conditioner) is directly to the left (9 o'clock, bearing -102.8 deg).",
+    "v3_4": "[3] (bag) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[1] at (-0.22, 0.25), [2] at (-0.67, -0.06), [3] at (0.72, -0.54). Facing (-0.45, -0.31) heading -146 deg. Target (0.94, -0.79) heading -39 deg. Bearing -107 deg, 8 o'clock: [3] (window) is directly to the left."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [3] and [0]?",
+    "gt": "Distance from [3] (chandelier) to [0] (sofa) is 0.87 units.",
+    "v3_4": "Distance from [3] (window) to [0] (stool) is 1.10 units.",
+    "v3_5": "Distance from [3] (window) to [0] (cabinet) is 0.45 units."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "nearest",
+    "question": "Which is closer to [3]: [2] or [1]?",
+    "gt": "[2] (air conditioner) is closer to [3] at 1.11 units (vs 1.17).",
+    "v3_4": "[2] (window) is closer to [3] at 0.70 units (vs 1.10).",
+    "v3_5": "[2] (window) is closer to [3] at 0.90 units (vs 1.11)."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [0] and [1]?",
+    "gt": "Distance from [0] (sofa) to [1] (staircase) is 0.84 units.",
+    "v3_4": "Distance from [0] (stool) to [1] (chair) is 0.90 units.",
+    "v3_5": "Distance from [0] (cabinet) to [1] (chair) is 0.95 units."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "nearest",
+    "question": "Which object is closest to [2]?",
+    "gt": "The closest object to [2] (air conditioner) is [0] (sofa) at 0.73 units.",
+    "v3_4": "The closest object to [2] (window) is [0] (stool) at 0.50 units.",
+    "v3_5": "The closest object to [2] (window) is [0] (cabinet) at 0.60 units."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "perspective",
+    "question": "If I stand at [1] facing [0], where is [3] relative to me?",
+    "gt": "[3] (air conditioner) is front-right (2 o'clock, bearing +56.7 deg).",
+    "v3_4": "[3] (bag) is directly in front (12 o'clock, bearing -12.3 deg).",
+    "v3_5": "[1] at (-0.21, 0.25), [0] at (0.17, 0.36), [3] at (0.69, -0.55). Facing (0.38, 0.11) heading 16 deg. Target (0.90, -0.80) heading -41 deg. Bearing 57 deg, 2 o'clock: [3] (window) is front-right."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "perspective",
+    "question": "If I stand at [2] facing [3], where is [1] relative to me?",
+    "gt": "[1] (office chair) is front-left (10 o'clock, bearing -54.7 deg).",
+    "v3_4": "[1] (shirt) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[2] at (-0.67, -0.06), [3] at (0.69, -0.57), [1] at (-0.21, 0.24). Facing (1.36, -0.51) heading -21 deg. Target (0.46, 0.30) heading 33 deg. Bearing -54 deg, 10 o'clock: [1] (computer tower) is front-left."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [2] and [3]?",
+    "gt": "Distance from [2] (computer monitor) to [3] (air conditioner) is 1.80 units.",
+    "v3_4": "Distance from [2] (shelf) to [3] (bag) is 1.50 units.",
+    "v3_5": "Distance from [2] (cart) to [3] (window) is 1.50 units."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "perspective",
+    "question": "If I stand at [3] facing [0], where is [1] relative to me?",
+    "gt": "[1] (staircase) is front-left (11 o'clock, bearing -43.8 deg).",
+    "v3_4": "[1] (chair) is front-right (1 o'clock, bearing +34.2 deg).",
+    "v3_5": "[3] at (-0.34, 0.33), [0] at (-0.03, 0.05), [1] at (0.69, 0.28). Facing (0.31, -0.28) heading -41 deg. Target (1.03, -0.05) heading -3 deg. Bearing -38 deg, 11 o'clock: [1] (stool) is front-left."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [3] and [0]?",
+    "gt": "Distance from [3] (chandelier) to [0] (sofa) is 0.87 units.",
+    "v3_4": "Distance from [3] (window) to [0] (stool) is 1.10 units.",
+    "v3_5": "Distance from [3] (window) to [0] (cabinet) is 0.45 units."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [0] and [2]?",
+    "gt": "Distance from [0] (bed) to [2] (computer monitor) is 0.91 units.",
+    "v3_4": "Distance from [0] (shirt) to [2] (shelf) is 0.90 units.",
+    "v3_5": "Distance from [0] (computer tower) to [2] (cart) is 0.95 units."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the sofa?",
+    "gt": "The sofa is [0] at (-0.05, 0.03, -0.30).",
+    "v3_4": "The sofa is [0] at (-0.09, 0.07, -0.26).",
+    "v3_5": "The sofa is [0] at (-0.03, 0.06, -0.02)."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "nearest",
+    "question": "Which is closer to [1]: [2] or [0]?",
+    "gt": "[0] (sofa) is closer to [1] at 0.84 units (vs 1.37).",
+    "v3_4": "[0] (stool) is closer to [1] at 0.90 units (vs 1.11).",
+    "v3_5": "[0] (cabinet) is closer to [1] at 0.98 units (vs 1.05)."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [2] and [3]?",
+    "gt": "Distance from [2] (air conditioner) to [3] (chandelier) is 1.11 units.",
+    "v3_4": "Distance from [2] (window) to [3] (window) is 0.70 units.",
+    "v3_5": "Distance from [2] (window) to [3] (window) is 0.70 units."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "perspective",
+    "question": "If I stand at [3] facing [0], where is [2] relative to me?",
+    "gt": "[2] (air conditioner) is front-right (1 o'clock, bearing +42.4 deg).",
+    "v3_4": "[2] (window) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[3] at (-0.34, 0.33), [0] at (-0.03, 0.05), [2] at (-0.36, -0.57). Facing (0.31, -0.28) heading -41 deg. Target (-0.02, -0.90) heading -91 deg. Bearing 50 deg, 2 o'clock: [2] (window) is front-right."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the office chair?",
+    "gt": "The office chair is [1] at (-0.19, 0.27, 0.40).",
+    "v3_4": "The office chair is [1] at (-0.19, 0.30, 0.20).",
+    "v3_5": "The office chair is [0] at (0.13, 0.34, -0.02)."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the air conditioner?",
+    "gt": "The air conditioner is [2] at (-0.36, -0.60, -0.11).",
+    "v3_4": "The air conditioner is [1] at (0.79, 0.05, -0.05).",
+    "v3_5": "The air conditioner is [3] at (-0.34, 0.33, -0.09)."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "perspective",
+    "question": "If I stand at [3] facing [2], where is [0] relative to me?",
+    "gt": "[0] (bed) is front-right (1 o'clock, bearing +39.0 deg).",
+    "v3_4": "[0] (shirt) is directly in front (12 o'clock, bearing +11.3 deg).",
+    "v3_5": "[3] at (0.71, -0.53), [2] at (-0.67, -0.06), [0] at (0.14, 0.36). Facing (-1.38, 0.47) heading 160 deg. Target (-0.57, 0.89) heading 123 deg. Bearing 37 deg, 1 o'clock: [0] (computer tower) is front-right."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "perspective",
+    "question": "If I stand at [1] facing [0], where is [2] relative to me?",
+    "gt": "[2] (computer monitor) is directly behind (5 o'clock, bearing +159.5 deg).",
+    "v3_4": "[2] (shelf) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[1] at (-0.21, 0.25), [0] at (0.17, 0.36), [2] at (-0.67, -0.06). Facing (0.38, 0.11) heading 16 deg. Target (-0.46, -0.31) heading -146 deg. Bearing -162 deg, 7 o'clock: [2] (cart) is directly behind."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "grounding",
+    "question": "What object is [0] and where is it located?",
+    "gt": "[0] is a bed at (0.16, 0.35, 0.21).",
+    "v3_4": "[0] is a jacket at (0.16, 0.36, 0.16).",
+    "v3_5": "[0] is a computer tower at (0.13, 0.35, -0.09)."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [2] and [3]?",
+    "gt": "Distance from [2] (air conditioner) to [3] (chandelier) is 1.11 units.",
+    "v3_4": "Distance from [2] (window) to [3] (window) is 0.70 units.",
+    "v3_5": "Distance from [2] (window) to [3] (window) is 0.70 units."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "nearest",
+    "question": "Which is closer to [3]: [1] or [2]?",
+    "gt": "[1] (office chair) is closer to [3] at 1.73 units (vs 1.80).",
+    "v3_4": "[2] (shelf) is closer to [3] at 1.30 units (vs 1.51).",
+    "v3_5": "[2] (cart) is closer to [3] at 1.17 units (vs 1.27)."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "perspective",
+    "question": "If I stand at [1] facing [2], where is [3] relative to me?",
+    "gt": "[3] (air conditioner) is directly to the left (9 o'clock, bearing -102.8 deg).",
+    "v3_4": "[3] (bag) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[1] at (-0.22, 0.25), [2] at (-0.67, -0.06), [3] at (0.72, -0.54). Facing (-0.45, -0.31) heading -146 deg. Target (0.94, -0.79) heading -39 deg. Bearing -107 deg, 8 o'clock: [3] (window) is directly to the left."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "perspective",
+    "question": "If I stand at [1] facing [2], where is [0] relative to me?",
+    "gt": "[0] (sofa) is front-right (1 o'clock, bearing +23.3 deg).",
+    "v3_4": "[0] (stool) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[1] at (0.70, 0.25), [2] at (-0.36, -0.56), [0] at (-0.03, 0.05). Facing (-1.06, -0.81) heading -142 deg. Target (-0.73, -0.20) heading -164 deg. Bearing 22 deg, 1 o'clock: [0] (cabinet) is directly in front."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "nearest",
+    "question": "Which is closer to [1]: [2] or [0]?",
+    "gt": "[0] (bed) is closer to [1] at 0.41 units (vs 0.59).",
+    "v3_4": "[0] (shirt) is closer to [1] at 0.40 units (vs 0.90).",
+    "v3_5": "[2] (cart) is closer to [1] at 0.40 units (vs 0.70)."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "nearest",
+    "question": "Which object is closest to [3]?",
+    "gt": "The closest object to [3] (chandelier) is [0] (sofa) at 0.87 units.",
+    "v3_4": "The closest object to [3] (window) is [2] (window) at 0.40 units.",
+    "v3_5": "The closest object to [3] (window) is [0] (cabinet) at 0.40 units."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the air conditioner?",
+    "gt": "The air conditioner is [3] at (0.69, -0.56, -0.84).",
+    "v3_4": "The air conditioner is [2] at (-0.61, -0.09, 0.15).",
+    "v3_5": "The air conditioner is [1] at (-0.22, 0.26, -0.12)."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "nearest",
+    "question": "Which is closer to [3]: [2] or [0]?",
+    "gt": "[0] (bed) is closer to [3] at 1.48 units (vs 1.80).",
+    "v3_4": "[2] (shelf) is closer to [3] at 1.30 units (vs 1.51).",
+    "v3_5": "[2] (cart) is closer to [3] at 1.30 units (vs 1.43)."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "perspective",
+    "question": "If I stand at [3] facing [2], where is [0] relative to me?",
+    "gt": "[0] (sofa) is front-left (11 o'clock, bearing -42.4 deg).",
+    "v3_4": "[0] (stool) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[3] at (-0.34, 0.33), [2] at (-0.36, -0.57), [0] at (-0.03, 0.05). Facing (-0.02, -0.90) heading -92 deg. Target (0.31, -0.28) heading -41 deg. Bearing -51 deg, 10 o'clock: [0] (cabinet) is front-left."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "perspective",
+    "question": "If I stand at [0] facing [1], where is [3] relative to me?",
+    "gt": "[3] (chandelier) is back-left (8 o'clock, bearing -115.6 deg).",
+    "v3_4": "[3] (window) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[0] at (-0.03, 0.06), [1] at (0.70, 0.25), [3] at (-0.35, 0.33). Facing (0.73, 0.19) heading 15 deg. Target (-0.32, 0.27) heading 140 deg. Bearing -125 deg, 8 o'clock: [3] (window) is back-left."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [3] and [0]?",
+    "gt": "Distance from [3] (air conditioner) to [0] (bed) is 1.48 units.",
+    "v3_4": "Distance from [3] (bag) to [0] (shirt) is 1.40 units.",
+    "v3_5": "Distance from [3] (window) to [0] (computer tower) is 1.40 units."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "perspective",
+    "question": "If I stand at [3] facing [1], where is [0] relative to me?",
+    "gt": "[0] (bed) is directly in front (1 o'clock, bearing +16.4 deg).",
+    "v3_4": "[0] (shirt) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[3] at (0.71, -0.53), [1] at (-0.22, 0.25), [0] at (0.14, 0.36). Facing (-0.93, 0.78) heading 141 deg. Target (-0.57, 0.89) heading 123 deg. Bearing 18 deg, 1 o'clock: [0] (computer tower) is directly in front."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the air conditioner?",
+    "gt": "The air conditioner is [3] at (0.69, -0.56, -0.84).",
+    "v3_4": "The air conditioner is [2] at (-0.61, -0.09, 0.15).",
+    "v3_5": "The air conditioner is [1] at (-0.22, 0.26, -0.12)."
+   },
+   {
+    "scene_id": "presello_room",
+    "task": "grounding",
+    "question": "What object is [1] and where is it located?",
+    "gt": "[1] is a staircase at (0.73, 0.22, -0.05).",
+    "v3_4": "[1] is a chair at (0.79, 0.07, -0.07).",
+    "v3_5": "[1] is a chair at (0.70, 0.25, -0.08)."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "perspective",
+    "question": "If I stand at [2] facing [3], where is [1] relative to me?",
+    "gt": "[1] (office chair) is front-left (10 o'clock, bearing -54.7 deg).",
+    "v3_4": "[1] (shirt) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[2] at (-0.67, -0.06), [3] at (0.69, -0.57), [1] at (-0.21, 0.24). Facing (1.36, -0.51) heading -21 deg. Target (0.46, 0.30) heading 33 deg. Bearing -54 deg, 10 o'clock: [1] (computer tower) is front-left."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [1] and [3]?",
+    "gt": "Distance from [1] (office chair) to [3] (air conditioner) is 1.73 units.",
+    "v3_4": "Distance from [1] (shirt) to [3] (bag) is 1.50 units.",
+    "v3_5": "Distance from [1] (computer tower) to [3] (computer tower) is 1.40 units."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "perspective",
+    "question": "If I stand at [3] facing [2], where is [0] relative to me?",
+    "gt": "[0] (bed) is front-right (1 o'clock, bearing +39.0 deg).",
+    "v3_4": "[0] (shirt) is directly in front (12 o'clock, bearing +11.3 deg).",
+    "v3_5": "[3] at (0.71, -0.53), [2] at (-0.67, -0.06), [0] at (0.14, 0.36). Facing (-1.38, 0.47) heading 160 deg. Target (-0.57, 0.89) heading 123 deg. Bearing 37 deg, 1 o'clock: [0] (computer tower) is front-right."
+   },
+   {
+    "scene_id": "my_room",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the computer monitor?",
+    "gt": "The computer monitor is [2] at (-0.66, -0.05, 0.23).",
+    "v3_4": "The computer monitor is [0] at (0.17, 0.36, 0.17).",
+    "v3_5": "The computer monitor is [0] at (0.13, 0.35, 0.09)."
+   }
+  ],
+  "val_scannet": [
+   {
+    "scene_id": "scene0014_00",
+    "task": "color",
+    "question": "What is the dominant color of [9]?",
+    "gt": "[9] (sink) is white.",
+    "v3_4": "[9] (sink) is white.",
+    "v3_5": "[9] (sink) is gray."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "color",
+    "question": "What is the dominant color of [0]?",
+    "gt": "[0] (bench) is brown.",
+    "v3_4": "[0] (cabinet) is brown.",
+    "v3_5": "[0] (cabinet) is brown."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "color",
+    "question": "What is the dominant color of [1]?",
+    "gt": "[1] (coffee table) is black.",
+    "v3_4": "[1] (table) is brown.",
+    "v3_5": "[1] (table) is brown."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "color",
+    "question": "What is the dominant color of [10]?",
+    "gt": "[10] (chair) is beige.",
+    "v3_4": "[10] (chair) is black.",
+    "v3_5": "[10] (chair) is gray."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "color",
+    "question": "What is the dominant color of [15]?",
+    "gt": "[15] (toilet paper) is brown.",
+    "v3_4": "[15] (toilet paper) is brown.",
+    "v3_5": "[15] (toilet paper) is gray."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "color",
+    "question": "What is the dominant color of [8]?",
+    "gt": "[8] (armchair) is red.",
+    "v3_4": "[8] (armchair) is brown.",
+    "v3_5": "[8] (armchair) is black."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "color",
+    "question": "What is the dominant color of [8]?",
+    "gt": "[8] (armchair) is red.",
+    "v3_4": "[8] (armchair) is brown.",
+    "v3_5": "[8] (armchair) is black."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "color",
+    "question": "What is the dominant color of [11]?",
+    "gt": "[11] (laundry basket) is orange.",
+    "v3_4": "[11] (box) is brown.",
+    "v3_5": "[11] (box) is brown."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "color",
+    "question": "What is the dominant color of [4]?",
+    "gt": "[4] (table) is brown.",
+    "v3_4": "[4] (table) is brown.",
+    "v3_5": "[4] (table) is brown."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "color",
+    "question": "What is the dominant color of [7]?",
+    "gt": "[7] (chair) is green.",
+    "v3_4": "[7] (chair) is black.",
+    "v3_5": "[7] (chair) is black."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "color",
+    "question": "What is the dominant color of [17]?",
+    "gt": "[17] (storage container) is brown.",
+    "v3_4": "[17] (box) is brown.",
+    "v3_5": "[17] (box) is brown."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "color",
+    "question": "What is the dominant color of [13]?",
+    "gt": "[13] (window) is gray.",
+    "v3_4": "[13] (window) is white.",
+    "v3_5": "[13] (window) is gray."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "color",
+    "question": "What is the dominant color of [2]?",
+    "gt": "[2] (armchair) is brown.",
+    "v3_4": "[2] (armchair) is brown.",
+    "v3_5": "[2] (armchair) is brown."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "color",
+    "question": "What is the dominant color of [11]?",
+    "gt": "[11] (trash can) is gray.",
+    "v3_4": "[11] (trash can) is orange.",
+    "v3_5": "[11] (trash can) is brown."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "color",
+    "question": "What is the dominant color of [5]?",
+    "gt": "[5] (trash can) is brown.",
+    "v3_4": "[5] (trash can) is brown.",
+    "v3_5": "[5] (trash can) is brown."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "color",
+    "question": "What is the dominant color of [15]?",
+    "gt": "[15] (door) is white.",
+    "v3_4": "[15] (curtain) is white.",
+    "v3_5": "[15] (door) is white."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "color",
+    "question": "What is the dominant color of [10]?",
+    "gt": "[10] (chair) is beige.",
+    "v3_4": "[10] (chair) is black.",
+    "v3_5": "[10] (chair) is gray."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "color",
+    "question": "What is the dominant color of [11]?",
+    "gt": "[11] (trash can) is gray.",
+    "v3_4": "[11] (trash can) is orange.",
+    "v3_5": "[11] (trash can) is brown."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "color",
+    "question": "What is the dominant color of [1]?",
+    "gt": "[1] (curtain) is orange.",
+    "v3_4": "[1] (curtain) is orange.",
+    "v3_5": "[1] (curtain) is brown."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "color",
+    "question": "What is the dominant color of [4]?",
+    "gt": "[4] (couch) is black.",
+    "v3_4": "[4] (fireplace) is black.",
+    "v3_5": "[4] (bench) is black."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "color",
+    "question": "What is the dominant color of [3]?",
+    "gt": "[3] (armchair) is black.",
+    "v3_4": "[3] (armchair) is brown.",
+    "v3_5": "[3] (armchair) is brown."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "color",
+    "question": "What is the dominant color of [2]?",
+    "gt": "[2] (window) is white.",
+    "v3_4": "[2] (window) is white.",
+    "v3_5": "[2] (window) is white."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "color",
+    "question": "What is the dominant color of [18]?",
+    "gt": "[18] (chair) is black.",
+    "v3_4": "[18] (chair) is black.",
+    "v3_5": "[18] (chair) is black."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "color",
+    "question": "What is the dominant color of [11]?",
+    "gt": "[11] (laundry basket) is orange.",
+    "v3_4": "[11] (box) is brown.",
+    "v3_5": "[11] (box) is brown."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "color",
+    "question": "What is the dominant color of [3]?",
+    "gt": "[3] (window) is white.",
+    "v3_4": "[3] (window) is white.",
+    "v3_5": "[3] (window) is gray."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "color",
+    "question": "What is the dominant color of [6]?",
+    "gt": "[6] (toilet paper holder) is black.",
+    "v3_4": "[6] (toilet paper dispenser) is beige.",
+    "v3_5": "[6] (toilet paper dispenser) is beige."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "color",
+    "question": "What is the dominant color of [9]?",
+    "gt": "[9] (chair) is green.",
+    "v3_4": "[9] (chair) is brown.",
+    "v3_5": "[9] (chair) is gray."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "color",
+    "question": "What is the dominant color of [4]?",
+    "gt": "[4] (armchair) is black.",
+    "v3_4": "[4] (armchair) is brown.",
+    "v3_5": "[4] (armchair) is orange."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "color",
+    "question": "What is the dominant color of [3]?",
+    "gt": "[3] (armchair) is black.",
+    "v3_4": "[3] (armchair) is brown.",
+    "v3_5": "[3] (armchair) is brown."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "color",
+    "question": "What is the dominant color of [9]?",
+    "gt": "[9] (chair) is green.",
+    "v3_4": "[9] (chair) is brown.",
+    "v3_5": "[9] (chair) is gray."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "color",
+    "question": "What is the dominant color of [1]?",
+    "gt": "[1] (shower curtain) is white.",
+    "v3_4": "[1] (shower curtain) is orange.",
+    "v3_5": "[1] (shower curtain) is orange."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "color",
+    "question": "What is the dominant color of [2]?",
+    "gt": "[2] (armchair) is brown.",
+    "v3_4": "[2] (armchair) is brown.",
+    "v3_5": "[2] (armchair) is brown."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [2] and [15]?",
+    "gt": "Distance from [2] (curtains) to [15] (mini fridge) is 0.32 units.",
+    "v3_4": "Distance from [2] (shelf) to [15] (trash can) is 0.50 units.",
+    "v3_5": "Distance from [2] (storage shelf) to [15] (mini fridge) is 0.40 units."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [15] and [18]?",
+    "gt": "Distance from [15] (mini fridge) to [18] (pillow) is 0.39 units.",
+    "v3_4": "Distance from [15] (water cooler) to [18] (pillow) is 0.50 units.",
+    "v3_5": "Distance from [15] (mini fridge) to [18] (pillow) is 0.40 units."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [3] and [4]?",
+    "gt": "Distance from [3] (armchair) to [4] (armchair) is 1.32 units.",
+    "v3_4": "Distance from [3] (armchair) to [4] (armchair) is 0.90 units.",
+    "v3_5": "Distance from [3] (armchair) to [4] (armchair) is 1.12 units."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [9] and [6]?",
+    "gt": "Distance from [9] (sink) to [6] (toilet paper holder) is 0.91 units.",
+    "v3_4": "Distance from [9] (sink) to [6] (toilet paper dispenser) is 1.00 units.",
+    "v3_5": "Distance from [9] (sink) to [6] (toilet paper dispenser) is 0.90 units."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [4] and [19]?",
+    "gt": "Distance from [4] (couch) to [19] (tube) is 1.26 units.",
+    "v3_4": "Distance from [4] (fireplace) to [19] (lamp) is 1.10 units.",
+    "v3_5": "Distance from [4] (bench) to [19] (lamp) is 1.00 units."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [2] and [1]?",
+    "gt": "Distance from [2] (armchair) to [1] (coffee table) is 0.76 units.",
+    "v3_4": "Distance from [2] (armchair) to [1] (table) is 0.90 units.",
+    "v3_5": "Distance from [2] (armchair) to [1] (table) is 0.95 units."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [9] and [8]?",
+    "gt": "Distance from [9] (stairs) to [8] (armchair) is 1.22 units.",
+    "v3_4": "Distance from [9] (shelf) to [8] (armchair) is 1.07 units.",
+    "v3_5": "Distance from [9] (shelf) to [8] (armchair) is 1.00 units."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [2] and [1]?",
+    "gt": "Distance from [2] (armchair) to [1] (coffee table) is 0.76 units.",
+    "v3_4": "Distance from [2] (armchair) to [1] (table) is 0.90 units.",
+    "v3_5": "Distance from [2] (armchair) to [1] (table) is 0.95 units."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [16] and [6]?",
+    "gt": "Distance from [16] (chair) to [6] (dresser) is 0.38 units.",
+    "v3_4": "Distance from [16] (chair) to [6] (tv stand) is 0.59 units.",
+    "v3_5": "Distance from [16] (chair) to [6] (cabinet) is 0.45 units."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [0] and [3]?",
+    "gt": "Distance from [0] (bench) to [3] (door) is 1.40 units.",
+    "v3_4": "Distance from [0] (cabinet) to [3] (door) is 1.30 units.",
+    "v3_5": "Distance from [0] (cabinet) to [3] (door) is 1.40 units."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [9] and [1]?",
+    "gt": "Distance from [9] (shelf) to [1] (curtain) is 0.91 units.",
+    "v3_4": "Distance from [9] (file cabinet) to [1] (curtain) is 0.70 units.",
+    "v3_5": "Distance from [9] (rack) to [1] (curtain) is 0.95 units."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [15] and [17]?",
+    "gt": "Distance from [15] (door) to [17] (box) is 0.21 units.",
+    "v3_4": "Distance from [15] (curtain) to [17] (end table) is 0.36 units.",
+    "v3_5": "Distance from [15] (doors) to [17] (box) is 0.35 units."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [2] and [4]?",
+    "gt": "Distance from [2] (armchair) to [4] (armchair) is 1.40 units.",
+    "v3_4": "Distance from [2] (armchair) to [4] (armchair) is 1.30 units.",
+    "v3_5": "Distance from [2] (armchair) to [4] (armchair) is 1.40 units."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [3] and [18]?",
+    "gt": "Distance from [3] (piano) to [18] (pillow) is 0.58 units.",
+    "v3_4": "Distance from [3] (ottoman) to [18] (pillow) is 0.50 units.",
+    "v3_5": "Distance from [3] (chest) to [18] (pillow) is 0.60 units."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [14] and [21]?",
+    "gt": "Distance from [14] (picture) to [21] (table) is 0.65 units.",
+    "v3_4": "Distance from [14] (picture) to [21] (table) is 0.50 units.",
+    "v3_5": "Distance from [14] (picture) to [21] (table) is 0.90 units."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [3] and [2]?",
+    "gt": "Distance from [3] (armchair) to [2] (armchair) is 0.61 units.",
+    "v3_4": "Distance from [3] (armchair) to [2] (armchair) is 0.70 units.",
+    "v3_5": "Distance from [3] (armchair) to [2] (armchair) is 0.60 units."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [8] and [15]?",
+    "gt": "Distance from [8] (paper towel dispenser) to [15] (toilet paper) is 0.49 units.",
+    "v3_4": "Distance from [8] (paper towel dispenser) to [15] (toilet paper) is 0.30 units.",
+    "v3_5": "Distance from [8] (paper towel dispenser) to [15] (toilet paper) is 0.80 units."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [8] and [13]?",
+    "gt": "Distance from [8] (storage container) to [13] (box) is 0.80 units.",
+    "v3_4": "Distance from [8] (water pitcher) to [13] (coat rack) is 0.70 units.",
+    "v3_5": "Distance from [8] (box) to [13] (closet rod) is 1.00 units."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [1] and [9]?",
+    "gt": "Distance from [1] (table) to [9] (chair) is 0.73 units.",
+    "v3_4": "Distance from [1] (table) to [9] (chair) is 0.70 units.",
+    "v3_5": "Distance from [1] (table) to [9] (chair) is 0.75 units."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [16] and [14]?",
+    "gt": "Distance from [16] (case) to [14] (microwave) is 0.63 units.",
+    "v3_4": "Distance from [16] (doll) to [14] (storage bin) is 0.70 units.",
+    "v3_5": "Distance from [16] (box) to [14] (box) is 0.60 units."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [6] and [0]?",
+    "gt": "Distance from [6] (storage container) to [0] (elliptical machine) is 0.67 units.",
+    "v3_4": "Distance from [6] (storage bin) to [0] (cabinet) is 0.31 units.",
+    "v3_5": "Distance from [6] (box) to [0] (couch) is 0.60 units."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [14] and [9]?",
+    "gt": "Distance from [14] (microwave) to [9] (shelf) is 0.11 units.",
+    "v3_4": "Distance from [14] (storage bin) to [9] (file cabinet) is 0.50 units.",
+    "v3_5": "Distance from [14] (box) to [9] (rack) is 0.28 units."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [21] and [0]?",
+    "gt": "Distance from [21] (table) to [0] (cabinet) is 1.49 units.",
+    "v3_4": "Distance from [21] (table) to [0] (foosball table) is 1.30 units.",
+    "v3_5": "Distance from [21] (table) to [0] (furniture) is 1.45 units."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [10] and [13]?",
+    "gt": "Distance from [10] (storage box) to [13] (box) is 1.11 units.",
+    "v3_4": "Distance from [10] (nightstand) to [13] (coat rack) is 0.90 units.",
+    "v3_5": "Distance from [10] (box) to [13] (clothing) is 1.00 units."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [9] and [5]?",
+    "gt": "Distance from [9] (chair) to [5] (tv) is 1.14 units.",
+    "v3_4": "Distance from [9] (chair) to [5] (tv) is 1.01 units.",
+    "v3_5": "Distance from [9] (chair) to [5] (tv) is 1.10 units."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [7] and [10]?",
+    "gt": "Distance from [7] (bag) to [10] (storage box) is 0.25 units.",
+    "v3_4": "Distance from [7] (bag) to [10] (nightstand) is 0.34 units.",
+    "v3_5": "Distance from [7] (bag) to [10] (box) is 0.28 units."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [2] and [9]?",
+    "gt": "Distance from [2] (cart) to [9] (chair) is 0.73 units.",
+    "v3_4": "Distance from [2] (cabinet) to [9] (chair) is 0.80 units.",
+    "v3_5": "Distance from [2] (cabinet) to [9] (chair) is 0.90 units."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [5] and [3]?",
+    "gt": "Distance from [5] (tv) to [3] (door) is 0.99 units.",
+    "v3_4": "Distance from [5] (tv) to [3] (door) is 0.70 units.",
+    "v3_5": "Distance from [5] (tv) to [3] (door) is 0.80 units."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [1] and [16]?",
+    "gt": "Distance from [1] (curtain) to [16] (case) is 0.69 units.",
+    "v3_4": "Distance from [1] (curtain) to [16] (doll) is 0.50 units.",
+    "v3_5": "Distance from [1] (curtain) to [16] (box) is 0.60 units."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [2] and [5]?",
+    "gt": "Distance from [2] (door) to [5] (trash can) is 1.07 units.",
+    "v3_4": "Distance from [2] (door) to [5] (trash can) is 1.10 units.",
+    "v3_5": "Distance from [2] (door) to [5] (trash can) is 1.40 units."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [7] and [9]?",
+    "gt": "Distance from [7] (toilet) to [9] (sink) is 0.65 units.",
+    "v3_4": "Distance from [7] (toilet) to [9] (sink) is 0.70 units.",
+    "v3_5": "Distance from [7] (toilet) to [9] (sink) is 0.60 units."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "distance",
+    "question": "What is the 3D Euclidean distance between [13] and [11]?",
+    "gt": "Distance from [13] (box) to [11] (laundry basket) is 0.94 units.",
+    "v3_4": "Distance from [13] (coat rack) to [11] (box) is 0.70 units.",
+    "v3_5": "Distance from [13] (clothing) to [11] (box) is 0.95 units."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "grounding",
+    "question": "What object is [8] and where is it located?",
+    "gt": "[8] is a storage container at (0.13, 0.29, 0.05).",
+    "v3_4": "[8] is a water cooler at (0.17, 0.30, 0.05).",
+    "v3_5": "[8] is a box at (0.11, 0.30, -0.12)."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the armchair?",
+    "gt": "The armchair is [3] at (-0.41, -0.40, 0.01).",
+    "v3_4": "The armchair is [0] at (-0.31, 0.41, 0.01).",
+    "v3_5": "The armchair is [0] at (-0.31, 0.52, -0.02)."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "grounding",
+    "question": "What object is [0] and where is it located?",
+    "gt": "[0] is a elliptical machine at (-0.39, 0.20, 0.02).",
+    "v3_4": "[0] is a computer tower at (-0.30, 0.16, -0.04).",
+    "v3_5": "[0] is a couch at (-0.36, 0.20, -0.02)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "grounding",
+    "question": "What object is [9] and where is it located?",
+    "gt": "[9] is a stairs at (-0.41, 0.79, -0.06).",
+    "v3_4": "[9] is a shelf at (-0.41, 0.75, -0.07).",
+    "v3_5": "[9] is a shelf at (-0.37, 0.75, 0.12)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "grounding",
+    "question": "What object is [5] and where is it located?",
+    "gt": "[5] is a couch at (0.14, -0.56, -0.06).",
+    "v3_4": "[5] is a couch at (0.11, -0.50, -0.06).",
+    "v3_5": "[5] is a couch at (0.12, -0.57, -0.02)."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the curtain?",
+    "gt": "The curtain is [5] at (0.14, 0.35, 0.01).",
+    "v3_4": "The curtain is [1] at (-0.40, 0.21, 0.07).",
+    "v3_5": "The curtain is [1] at (-0.46, 0.33, 0.02)."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "grounding",
+    "question": "What object is [2] and where is it located?",
+    "gt": "[2] is a armchair at (0.09, -0.74, 0.04).",
+    "v3_4": "[2] is a armchair at (-0.05, -0.75, -0.08).",
+    "v3_5": "[2] is a armchair at (0.07, -0.76, -0.02)."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "grounding",
+    "question": "What object is [6] and where is it located?",
+    "gt": "[6] is a cabinet at (-0.48, 0.33, -0.02).",
+    "v3_4": "[6] is a cabinet at (-0.50, 0.30, -0.04).",
+    "v3_5": "[6] is a cabinet at (-0.47, 0.31, -0.09)."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the sink?",
+    "gt": "The sink is [10] at (0.31, -0.25, -0.21).",
+    "v3_4": "The sink is [10] at (0.31, -0.21, -0.21).",
+    "v3_5": "The sink is [10] at (0.27, -0.24, -0.12)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "grounding",
+    "question": "What object is [4] and where is it located?",
+    "gt": "[4] is a table at (0.30, 0.36, -0.05).",
+    "v3_4": "[4] is a desk at (0.17, 0.40, -0.05).",
+    "v3_5": "[4] is a desk at (0.30, 0.35, -0.05)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "grounding",
+    "question": "What object is [12] and where is it located?",
+    "gt": "[12] is a table at (0.48, -0.34, -0.13).",
+    "v3_4": "[12] is a piano at (0.42, -0.35, -0.11).",
+    "v3_5": "[12] is a piano at (0.47, -0.32, -0.09)."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the curtain?",
+    "gt": "The curtain is [5] at (0.14, 0.35, 0.01).",
+    "v3_4": "The curtain is [1] at (-0.40, 0.21, 0.07).",
+    "v3_5": "The curtain is [1] at (-0.46, 0.33, 0.02)."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the shower curtain rod?",
+    "gt": "The shower curtain rod is [14] at (0.07, 0.72, 0.54).",
+    "v3_4": "The shower curtain rod is [1] at (0.31, 0.69, 0.09).",
+    "v3_5": "The shower curtain rod is [14] at (0.10, 0.73, 0.12)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the table?",
+    "gt": "The table is [4] at (0.30, 0.36, -0.05).",
+    "v3_4": "The table is [4] at (0.17, 0.40, -0.05).",
+    "v3_5": "The table is [19] at (0.23, 0.28, -0.09)."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the armchair?",
+    "gt": "The armchair is [3] at (-0.41, -0.40, 0.01).",
+    "v3_4": "The armchair is [0] at (-0.31, 0.41, 0.01).",
+    "v3_5": "The armchair is [0] at (-0.31, 0.52, -0.02)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "grounding",
+    "question": "What object is [21] and where is it located?",
+    "gt": "[21] is a table at (-0.26, -0.64, -0.08).",
+    "v3_4": "[21] is a table at (-0.11, -0.69, -0.07).",
+    "v3_5": "[21] is a table at (-0.28, -0.65, -0.12)."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "grounding",
+    "question": "What object is [3] and where is it located?",
+    "gt": "[3] is a piano at (-0.44, -0.25, -0.02).",
+    "v3_4": "[3] is a nightstand at (-0.40, -0.30, -0.05).",
+    "v3_5": "[3] is a box at (-0.43, -0.28, -0.12)."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "grounding",
+    "question": "What object is [2] and where is it located?",
+    "gt": "[2] is a armchair at (0.09, -0.74, 0.04).",
+    "v3_4": "[2] is a armchair at (-0.05, -0.75, -0.08).",
+    "v3_5": "[2] is a armchair at (0.07, -0.76, -0.02)."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "grounding",
+    "question": "What object is [3] and where is it located?",
+    "gt": "[3] is a door at (-0.54, -0.59, 0.10).",
+    "v3_4": "[3] is a door at (-0.31, -0.63, 0.07).",
+    "v3_5": "[3] is a door at (-0.49, -0.61, 0.09)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "grounding",
+    "question": "What object is [12] and where is it located?",
+    "gt": "[12] is a table at (0.48, -0.34, -0.13).",
+    "v3_4": "[12] is a piano at (0.42, -0.35, -0.11).",
+    "v3_5": "[12] is a piano at (0.47, -0.32, -0.09)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "grounding",
+    "question": "What object is [4] and where is it located?",
+    "gt": "[4] is a table at (0.30, 0.36, -0.05).",
+    "v3_4": "[4] is a desk at (0.17, 0.40, -0.05).",
+    "v3_5": "[4] is a desk at (0.30, 0.35, -0.05)."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "grounding",
+    "question": "What object is [6] and where is it located?",
+    "gt": "[6] is a storage container at (0.27, 0.11, 0.09).",
+    "v3_4": "[6] is a box at (0.21, 0.15, 0.05).",
+    "v3_5": "[6] is a box at (0.25, 0.12, -0.12)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "grounding",
+    "question": "What object is [19] and where is it located?",
+    "gt": "[19] is a chair at (0.25, 0.26, -0.04).",
+    "v3_4": "[19] is a chair at (0.16, 0.30, -0.04).",
+    "v3_5": "[19] is a chair at (0.23, 0.28, -0.02)."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "grounding",
+    "question": "What object is [12] and where is it located?",
+    "gt": "[12] is a storage container at (0.25, 0.00, -0.01).",
+    "v3_4": "[12] is a box at (0.11, -0.07, 0.01).",
+    "v3_5": "[12] is a box at (0.25, 0.01, -0.19)."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the storage container?",
+    "gt": "The storage container is [17] at (0.27, 0.12, 0.02).",
+    "v3_4": "The storage container is [12] at (0.12, -0.06, 0.01).",
+    "v3_5": "The storage container is [16] at (-0.38, -0.33, -0.12)."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the storage box?",
+    "gt": "The storage box is [10] at (0.21, -0.32, -0.03).",
+    "v3_4": "The storage box is [12] at (0.12, -0.07, 0.01).",
+    "v3_5": "The storage box is [16] at (-0.38, -0.33, -0.12)."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the curtain?",
+    "gt": "The curtain is [5] at (0.14, 0.35, 0.01).",
+    "v3_4": "The curtain is [1] at (-0.40, 0.21, 0.07).",
+    "v3_5": "The curtain is [1] at (-0.46, 0.33, 0.02)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "grounding",
+    "question": "What object is [2] and where is it located?",
+    "gt": "[2] is a window at (-0.56, -0.55, 0.14).",
+    "v3_4": "[2] is a window at (-0.40, -0.60, 0.11).",
+    "v3_5": "[2] is a window at (-0.57, -0.52, 0.12)."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "grounding",
+    "question": "What object is [7] and where is it located?",
+    "gt": "[7] is a chair at (-0.32, 0.00, -0.07).",
+    "v3_4": "[7] is a chair at (-0.30, -0.11, -0.05).",
+    "v3_5": "[7] is a chair at (-0.30, 0.02, -0.02)."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the armchair?",
+    "gt": "The armchair is [3] at (-0.41, -0.40, 0.01).",
+    "v3_4": "The armchair is [0] at (-0.31, 0.41, 0.01).",
+    "v3_5": "The armchair is [0] at (-0.31, 0.52, -0.02)."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "grounding",
+    "question": "Which object ID corresponds to the storage container?",
+    "gt": "The storage container is [12] at (0.25, 0.00, -0.01).",
+    "v3_4": "The storage container is [12] at (0.12, -0.06, 0.01).",
+    "v3_5": "The storage container is [16] at (-0.38, -0.33, -0.12)."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "grounding",
+    "question": "What object is [3] and where is it located?",
+    "gt": "[3] is a piano at (-0.44, -0.25, -0.02).",
+    "v3_4": "[3] is a nightstand at (-0.40, -0.30, -0.05).",
+    "v3_5": "[3] is a box at (-0.43, -0.28, -0.12)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "nearest",
+    "question": "Which is closer to [13]: [3] or [6]?",
+    "gt": "[6] (dresser) is closer to [13] at 1.26 units (vs 1.48).",
+    "v3_4": "[6] (tv stand) is closer to [13] at 0.70 units (vs 1.07).",
+    "v3_5": "[6] (cabinet) is closer to [13] at 1.17 units (vs 1.30)."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "nearest",
+    "question": "Which object is closest to [6]?",
+    "gt": "The closest object to [6] (cabinet) is [7] (chair) at 0.37 units.",
+    "v3_4": "The closest object to [6] (cabinet) is [7] (chair) at 0.20 units.",
+    "v3_5": "The closest object to [6] (cabinet) is [1] (table) at 0.28 units."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "nearest",
+    "question": "Which is closer to [14]: [15] or [1]?",
+    "gt": "[1] (shower curtain) is closer to [14] at 0.57 units (vs 1.27).",
+    "v3_4": "[15] (toilet paper) is closer to [14] at 0.90 units (vs 1.07).",
+    "v3_5": "[1] (shower curtain) is closer to [14] at 0.70 units (vs 1.07)."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "nearest",
+    "question": "Which is closer to [4]: [3] or [2]?",
+    "gt": "[3] (armchair) is closer to [4] at 1.32 units (vs 1.40).",
+    "v3_4": "[3] (armchair) is closer to [4] at 0.70 units (vs 1.01).",
+    "v3_5": "[2] (armchair) is closer to [4] at 1.40 units (vs 1.53)."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "nearest",
+    "question": "Which object is closest to [15]?",
+    "gt": "The closest object to [15] (toilet paper) is [16] (toilet paper) at 0.06 units.",
+    "v3_4": "The closest object to [15] (toilet paper) is [16] (soap dispenser) at 0.17 units.",
+    "v3_5": "The closest object to [15] (toilet paper) is [9] (sink) at 0.19 units."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "nearest",
+    "question": "Which is closer to [12]: [14] or [5]?",
+    "gt": "[14] (microwave) is closer to [12] at 0.22 units (vs 0.36).",
+    "v3_4": "[5] (washing machines) is closer to [12] at 0.30 units (vs 0.50).",
+    "v3_5": "[14] (box) is closer to [12] at 0.20 units (vs 0.42)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "nearest",
+    "question": "Which is closer to [2]: [16] or [13]?",
+    "gt": "[13] (window) is closer to [2] at 0.28 units (vs 1.36).",
+    "v3_4": "[16] (chair) is closer to [2] at 0.70 units (vs 1.10).",
+    "v3_5": "[13] (window) is closer to [2] at 0.60 units (vs 1.05)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "nearest",
+    "question": "Which object is closest to [6]?",
+    "gt": "The closest object to [6] (dresser) is [9] (stairs) at 0.32 units.",
+    "v3_4": "The closest object to [6] (cabinet) is [9] (shelf) at 0.17 units.",
+    "v3_5": "The closest object to [6] (cabinet) is [9] (shelf) at 0.20 units."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "nearest",
+    "question": "Which is closer to [2]: [3] or [0]?",
+    "gt": "[3] (armchair) is closer to [2] at 0.61 units (vs 1.33).",
+    "v3_4": "[3] (armchair) is closer to [2] at 0.70 units (vs 1.10).",
+    "v3_5": "[3] (armchair) is closer to [2] at 0.45 units (vs 1.09)."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "nearest",
+    "question": "Which is closer to [16]: [3] or [6]?",
+    "gt": "[3] (piano) is closer to [16] at 0.20 units (vs 0.77).",
+    "v3_4": "[3] (ottoman) is closer to [16] at 0.31 units (vs 0.51).",
+    "v3_5": "[3] (chest) is closer to [16] at 0.40 units (vs 0.60)."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "nearest",
+    "question": "Which object is closest to [1]?",
+    "gt": "The closest object to [1] (coffee table) is [4] (armchair) at 0.67 units.",
+    "v3_4": "The closest object to [1] (table) is [0] (armchair) at 0.30 units.",
+    "v3_5": "The closest object to [1] (table) is [4] (armchair) at 0.30 units."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "nearest",
+    "question": "Which is closer to [10]: [1] or [7]?",
+    "gt": "[1] (table) is closer to [10] at 0.98 units (vs 1.10).",
+    "v3_4": "[7] (chair) is closer to [10] at 0.80 units (vs 1.01).",
+    "v3_5": "[7] (chair) is closer to [10] at 0.90 units (vs 1.09)."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "nearest",
+    "question": "Which is closer to [1]: [8] or [6]?",
+    "gt": "[8] (chair) is closer to [1] at 0.32 units (vs 0.38).",
+    "v3_4": "[8] (chair) is closer to [1] at 0.30 units (vs 0.50).",
+    "v3_5": "[8] (chair) is closer to [1] at 0.28 units (vs 0.70)."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "nearest",
+    "question": "Which is closer to [1]: [4] or [3]?",
+    "gt": "[4] (armchair) is closer to [1] at 0.67 units (vs 0.74).",
+    "v3_4": "[3] (armchair) is closer to [1] at 0.47 units (vs 0.80).",
+    "v3_5": "[3] (armchair) is closer to [1] at 0.60 units (vs 0.90)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "nearest",
+    "question": "Which is closer to [15]: [2] or [1]?",
+    "gt": "[2] (window) is closer to [15] at 0.97 units (vs 1.36).",
+    "v3_4": "[2] (window) is closer to [15] at 0.40 units (vs 0.90).",
+    "v3_5": "[2] (window) is closer to [15] at 1.10 units (vs 1.21)."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "nearest",
+    "question": "Which is closer to [1]: [6] or [13]?",
+    "gt": "[6] (toilet paper holder) is closer to [1] at 1.01 units (vs 1.18).",
+    "v3_4": "[6] (toilet paper dispenser) is closer to [1] at 0.70 units (vs 1.01).",
+    "v3_5": "[13] (toilet paper) is closer to [1] at 1.17 units (vs 1.27)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "nearest",
+    "question": "Which object is closest to [0]?",
+    "gt": "The closest object to [0] (cabinet) is [4] (table) at 0.38 units.",
+    "v3_4": "The closest object to [0] (foosball table) is [16] (chair) at 0.17 units.",
+    "v3_5": "The closest object to [0] (furniture) is [16] (chair) at 0.20 units."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "nearest",
+    "question": "Which object is closest to [5]?",
+    "gt": "The closest object to [5] (tv) is [6] (cabinet) at 0.44 units.",
+    "v3_4": "The closest object to [5] (tv) is [0] (cabinet) at 0.31 units.",
+    "v3_5": "The closest object to [5] (tv) is [6] (cabinet) at 0.28 units."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "nearest",
+    "question": "Which object is closest to [18]?",
+    "gt": "The closest object to [18] (chair) is [19] (chair) at 0.17 units.",
+    "v3_4": "The closest object to [18] (chair) is [4] (desk) at 0.17 units.",
+    "v3_5": "The closest object to [18] (chair) is [4] (desk) at 0.17 units."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "nearest",
+    "question": "Which object is closest to [12]?",
+    "gt": "The closest object to [12] (table) is [5] (couch) at 0.41 units.",
+    "v3_4": "The closest object to [12] (cabinet) is [1] (potted plant) at 0.17 units.",
+    "v3_5": "The closest object to [12] (couch) is [14] (picture) at 0.19 units."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "nearest",
+    "question": "Which object is closest to [1]?",
+    "gt": "The closest object to [1] (shower curtain) is [14] (shower curtain rod) at 0.57 units.",
+    "v3_4": "The closest object to [1] (shower curtain) is [4] (door) at 0.20 units.",
+    "v3_5": "The closest object to [1] (shower curtain) is [14] (rail) at 0.30 units."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "nearest",
+    "question": "Which object is closest to [17]?",
+    "gt": "The closest object to [17] (box) is [15] (door) at 0.21 units.",
+    "v3_4": "The closest object to [17] (end table) is [16] (chair) at 0.17 units.",
+    "v3_5": "The closest object to [17] (box) is [7] (couch) at 0.18 units."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "nearest",
+    "question": "Which object is closest to [1]?",
+    "gt": "The closest object to [1] (table) is [8] (chair) at 0.32 units.",
+    "v3_4": "The closest object to [1] (table) is [8] (chair) at 0.15 units.",
+    "v3_5": "The closest object to [1] (table) is [6] (cabinet) at 0.25 units."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "nearest",
+    "question": "Which is closer to [1]: [3] or [2]?",
+    "gt": "[3] (armchair) is closer to [1] at 0.74 units (vs 0.76).",
+    "v3_4": "[3] (armchair) is closer to [1] at 0.40 units (vs 0.90).",
+    "v3_5": "[2] (armchair) is closer to [1] at 0.90 units (vs 1.03)."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "nearest",
+    "question": "Which object is closest to [12]?",
+    "gt": "The closest object to [12] (soap dispenser) is [10] (sink) at 0.41 units.",
+    "v3_4": "The closest object to [12] (bottle) is [15] (toilet paper) at 0.20 units.",
+    "v3_5": "The closest object to [12] (bottle) is [10] (sink) at 0.19 units."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "nearest",
+    "question": "Which is closer to [4]: [2] or [3]?",
+    "gt": "[3] (armchair) is closer to [4] at 1.32 units (vs 1.40).",
+    "v3_4": "[3] (armchair) is closer to [4] at 0.90 units (vs 1.10).",
+    "v3_5": "[3] (armchair) is closer to [4] at 1.17 units (vs 1.27)."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "nearest",
+    "question": "Which object is closest to [7]?",
+    "gt": "The closest object to [7] (bag) is [2] (curtains) at 0.08 units.",
+    "v3_4": "The closest object to [7] (bag) is [19] (lamp) at 0.12 units.",
+    "v3_5": "The closest object to [7] (bag) is [2] (storage shelf) at 0.14 units."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "nearest",
+    "question": "Which is closer to [11]: [0] or [10]?",
+    "gt": "[0] (window) is closer to [11] at 1.03 units (vs 1.19).",
+    "v3_4": "[10] (sink) is closer to [11] at 0.70 units (vs 1.01).",
+    "v3_5": "[10] (sink) is closer to [11] at 0.90 units (vs 1.03)."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "nearest",
+    "question": "Which is closer to [10]: [6] or [8]?",
+    "gt": "[8] (paper towel dispenser) is closer to [10] at 0.92 units (vs 1.24).",
+    "v3_4": "[8] (paper towel dispenser) is closer to [10] at 0.32 units (vs 0.60).",
+    "v3_5": "[8] (paper towel dispenser) is closer to [10] at 0.60 units (vs 0.90)."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "nearest",
+    "question": "Which is closer to [1]: [3] or [8]?",
+    "gt": "[8] (chair) is closer to [1] at 0.32 units (vs 1.02).",
+    "v3_4": "[8] (chair) is closer to [1] at 0.30 units (vs 0.90).",
+    "v3_5": "[8] (chair) is closer to [1] at 0.30 units (vs 0.90)."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "nearest",
+    "question": "Which is closer to [16]: [6] or [3]?",
+    "gt": "[3] (piano) is closer to [16] at 0.20 units (vs 0.77).",
+    "v3_4": "[3] (ottoman) is closer to [16] at 0.40 units (vs 0.70).",
+    "v3_5": "[3] (chest) is closer to [16] at 0.40 units (vs 0.60)."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "nearest",
+    "question": "Which object is closest to [7]?",
+    "gt": "The closest object to [7] (piano) is [10] (plant) at 0.33 units.",
+    "v3_4": "The closest object to [7] (couch) is [15] (curtain) at 0.16 units.",
+    "v3_5": "The closest object to [7] (couch) is [17] (armchair) at 0.20 units."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "perspective",
+    "question": "If I stand at [21] facing [17], where is [11] relative to me?",
+    "gt": "[11] (laundry basket) is back-right (5 o'clock, bearing +137.4 deg).",
+    "v3_4": "[11] (box) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[21] at (0.12, 0.03), [17] at (0.28, 0.14), [11] at (0.09, -0.17). Facing (0.16, 0.11) heading 34 deg. Target (-0.03, -0.20) heading -99 deg. Bearing 133 deg, 4 o'clock: [11] (box) is back-right."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "perspective",
+    "question": "If I stand at [8] facing [9], where is [4] relative to me?",
+    "gt": "[4] (couch) is directly to the right (3 o'clock, bearing +90.9 deg).",
+    "v3_4": "[4] (fireplace) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[8] at (0.11, 0.30), [9] at (0.25, -0.20), [4] at (-0.95, 0.02). Facing (0.14, -0.50) heading -75 deg. Target (-1.06, -0.28) heading -163 deg. Bearing 88 deg, 3 o'clock: [4] (bench) is directly to the right."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "perspective",
+    "question": "If I stand at [6] facing [5], where is [8] relative to me?",
+    "gt": "[8] (chair) is front-right (2 o'clock, bearing +47.0 deg).",
+    "v3_4": "[8] (chair) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[6] at (-0.47, 0.30), [5] at (-0.47, 0.32), [8] at (-0.09, 0.02). Facing (0.00, 0.02) heading 100 deg. Target (0.38, -0.28) heading -36 deg. Bearing 136 deg, 5 o'clock: [8] (chair) is back-right."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "perspective",
+    "question": "If I stand at [1] facing [12], where is [3] relative to me?",
+    "gt": "[3] (piano) is front-right (2 o'clock, bearing +60.8 deg).",
+    "v3_4": "[3] (ottoman) is directly in front (12 o'clock, bearing +1.3 deg).",
+    "v3_5": "[1] at (-0.46, 0.33), [12] at (0.25, 0.01), [3] at (-0.42, -0.28). Facing (0.71, -0.32) heading -25 deg. Target (0.04, -0.61) heading -86 deg. Bearing 61 deg, 2 o'clock: [3] (box) is front-right."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "perspective",
+    "question": "If I stand at [14] facing [7], where is [10] relative to me?",
+    "gt": "[10] (sink) is front-left (10 o'clock, bearing -53.3 deg).",
+    "v3_4": "[10] (sink) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[14] at (0.10, 0.73), [7] at (-0.65, -0.14), [10] at (0.28, -0.26). Facing (-0.75, -0.87) heading -130 deg. Target (0.18, -0.99) heading -80 deg. Bearing -50 deg, 10 o'clock: [10] (sink) is front-left."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "perspective",
+    "question": "If I stand at [8] facing [10], where is [3] relative to me?",
+    "gt": "[3] (door) is back-right (4 o'clock, bearing +116.7 deg).",
+    "v3_4": "[3] (door) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[8] at (-0.10, 0.02), [10] at (0.80, -0.06), [3] at (-0.49, -0.61). Facing (0.90, -0.08) heading -5 deg. Target (-0.39, -0.63) heading -122 deg. Bearing 117 deg, 4 o'clock: [3] (door) is back-right."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "perspective",
+    "question": "If I stand at [3] facing [2], where is [4] relative to me?",
+    "gt": "[4] (armchair) is directly to the left (9 o'clock, bearing -84.9 deg).",
+    "v3_4": "[4] (armchair) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[3] at (-0.38, -0.41), [2] at (0.07, -0.76), [4] at (0.45, 0.65). Facing (0.45, -0.35) heading -37 deg. Target (0.83, 1.06) heading 52 deg. Bearing -89 deg, 9 o'clock: [4] (armchair) is directly to the left."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "perspective",
+    "question": "If I stand at [7] facing [0], where is [15] relative to me?",
+    "gt": "[15] (toilet paper) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_4": "[15] (toilet paper) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[7] at (-0.65, -0.16), [0] at (-0.05, -0.49), [15] at (-0.14, -0.41). Facing (0.60, -0.33) heading -30 deg. Target (0.51, -0.25) heading -26 deg. Bearing -4 deg, 12 o'clock: [15] (toilet paper) is directly in front."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "perspective",
+    "question": "If I stand at [9] facing [1], where is [10] relative to me?",
+    "gt": "[10] (chair) is back-right (4 o'clock, bearing +125.9 deg).",
+    "v3_4": "[10] (chair) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[9] at (0.40, -0.16), [1] at (-0.07, 0.31), [10] at (0.79, -0.06). Facing (-0.47, 0.47) heading 135 deg. Target (0.39, 0.10) heading 15 deg. Bearing 120 deg, 4 o'clock: [10] (chair) is back-right."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "perspective",
+    "question": "If I stand at [12] facing [1], where is [5] relative to me?",
+    "gt": "[5] (trash can) is front-right (2 o'clock, bearing +51.0 deg).",
+    "v3_4": "[5] (trash can) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[12] at (0.36, -0.43), [1] at (0.02, 0.75), [5] at (0.80, 0.19). Facing (-0.34, 1.18) heading 107 deg. Target (0.44, 0.62) heading 54 deg. Bearing 53 deg, 2 o'clock: [5] (trash can) is front-right."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "perspective",
+    "question": "If I stand at [5] facing [0], where is [6] relative to me?",
+    "gt": "[6] (cabinet) is directly behind (6 o'clock, bearing -174.2 deg).",
+    "v3_4": "[6] (cabinet) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[5] at (-0.47, 0.33), [0] at (0.34, 0.52), [6] at (-0.47, 0.31). Facing (0.81, 0.19) heading 14 deg. Target (0.00, -0.02) heading -90 deg. Bearing 104 deg, 3 o'clock: [6] (cabinet) is directly to the right."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "perspective",
+    "question": "If I stand at [7] facing [2], where is [4] relative to me?",
+    "gt": "[4] (table) is directly to the left (9 o'clock, bearing -78.6 deg).",
+    "v3_4": "[4] (table) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[7] at (-0.31, 0.02), [2] at (-0.20, -0.64), [4] at (0.66, 0.05). Facing (0.11, -0.66) heading -80 deg. Target (0.97, 0.03) heading 2 deg. Bearing -82 deg, 9 o'clock: [4] (table) is directly to the left."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "perspective",
+    "question": "If I stand at [1] facing [7], where is [4] relative to me?",
+    "gt": "[4] (table) is directly to the left (9 o'clock, bearing -104.5 deg).",
+    "v3_4": "[4] (table) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[1] at (-0.06, 0.30), [7] at (-0.31, 0.02), [4] at (0.66, 0.05). Facing (-0.25, -0.28) heading -132 deg. Target (0.72, -0.25) heading -20 deg. Bearing -112 deg, 8 o'clock: [4] (table) is back-left."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "perspective",
+    "question": "If I stand at [3] facing [8], where is [4] relative to me?",
+    "gt": "[4] (table) is front-right (1 o'clock, bearing +26.1 deg).",
+    "v3_4": "[4] (table) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[3] at (-0.48, -0.60), [8] at (-0.11, 0.02), [4] at (0.66, 0.05). Facing (0.37, 0.62) heading 60 deg. Target (1.14, 0.65) heading 31 deg. Bearing 29 deg, 1 o'clock: [4] (table) is front-right."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "perspective",
+    "question": "If I stand at [0] facing [7], where is [4] relative to me?",
+    "gt": "[4] (table) is directly to the left (9 o'clock, bearing -89.1 deg).",
+    "v3_4": "[4] (table) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[0] at (0.35, 0.52), [7] at (-0.31, 0.02), [4] at (0.66, 0.05). Facing (-0.66, -0.50) heading -142 deg. Target (0.31, -0.47) heading -57 deg. Bearing -85 deg, 9 o'clock: [4] (table) is directly to the left."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "perspective",
+    "question": "If I stand at [0] facing [2], where is [4] relative to me?",
+    "gt": "[4] (armchair) is directly to the left (9 o'clock, bearing -78.9 deg).",
+    "v3_4": "[4] (armchair) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[0] at (-0.32, 0.52), [2] at (0.07, -0.75), [4] at (0.45, 0.65). Facing (0.39, -1.27) heading -73 deg. Target (0.77, 0.13) heading 10 deg. Bearing -83 deg, 9 o'clock: [4] (armchair) is directly to the left."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "perspective",
+    "question": "If I stand at [1] facing [9], where is [16] relative to me?",
+    "gt": "[16] (toilet paper) is directly in front (12 o'clock, bearing +5.5 deg).",
+    "v3_4": "[16] (soap dispenser) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[1] at (0.02, 0.73), [9] at (-0.05, -0.21), [16] at (-0.17, -0.41). Facing (-0.07, -0.94) heading -94 deg. Target (-0.19, -1.14) heading -99 deg. Bearing 5 deg, 12 o'clock: [16] (cup) is directly in front."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "perspective",
+    "question": "If I stand at [12] facing [15], where is [13] relative to me?",
+    "gt": "[13] (window) is front-left (11 o'clock, bearing -36.5 deg).",
+    "v3_4": "[13] (window) is directly in front (12 o'clock, bearing +11.2 deg).",
+    "v3_5": "[12] at (0.47, -0.32), [15] at (-0.43, 0.38), [13] at (-0.63, -0.28). Facing (-0.90, 0.70) heading 142 deg. Target (-1.10, 0.04) heading 178 deg. Bearing -36 deg, 11 o'clock: [13] (window) is front-left."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "perspective",
+    "question": "If I stand at [0] facing [7], where is [8] relative to me?",
+    "gt": "[8] (chair) is directly in front (12 o'clock, bearing -11.2 deg).",
+    "v3_4": "[8] (chair) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[0] at (0.35, 0.52), [7] at (-0.31, 0.02), [8] at (-0.09, 0.02). Facing (-0.66, -0.50) heading -142 deg. Target (-0.44, -0.50) heading -131 deg. Bearing -11 deg, 12 o'clock: [8] (chair) is directly in front."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "perspective",
+    "question": "If I stand at [7] facing [4], where is [9] relative to me?",
+    "gt": "[9] (chair) is directly in front (1 o'clock, bearing +17.5 deg).",
+    "v3_4": "[9] (chair) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[7] at (-0.31, 0.02), [4] at (0.66, 0.05), [9] at (0.40, -0.17). Facing (0.97, 0.03) heading 2 deg. Target (0.71, -0.19) heading -15 deg. Bearing 17 deg, 1 o'clock: [9] (chair) is directly in front."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "perspective",
+    "question": "If I stand at [0] facing [2], where is [4] relative to me?",
+    "gt": "[4] (armchair) is directly to the left (9 o'clock, bearing -78.9 deg).",
+    "v3_4": "[4] (armchair) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[0] at (-0.32, 0.52), [2] at (0.07, -0.75), [4] at (0.45, 0.65). Facing (0.39, -1.27) heading -73 deg. Target (0.77, 0.13) heading 10 deg. Bearing -83 deg, 9 o'clock: [4] (armchair) is directly to the left."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "perspective",
+    "question": "If I stand at [15] facing [1], where is [2] relative to me?",
+    "gt": "[2] (window) is directly to the right (2 o'clock, bearing +74.6 deg).",
+    "v3_4": "[2] (window) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[15] at (-0.43, 0.38), [1] at (0.82, -0.11), [2] at (-0.57, -0.53). Facing (1.25, -0.49) heading -21 deg. Target (-0.14, -0.91) heading -99 deg. Bearing 78 deg, 3 o'clock: [2] (window) is directly to the right."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "perspective",
+    "question": "If I stand at [2] facing [10], where is [16] relative to me?",
+    "gt": "[16] (toilet paper) is front-right (2 o'clock, bearing +58.7 deg).",
+    "v3_4": "[16] (soap dispenser) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[2] at (-0.17, 0.06), [10] at (0.28, -0.24), [16] at (-0.17, -0.41). Facing (0.45, -0.30) heading -33 deg. Target (0.00, -0.47) heading -90 deg. Bearing 57 deg, 2 o'clock: [16] (cup) is front-right."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "perspective",
+    "question": "If I stand at [4] facing [14], where is [17] relative to me?",
+    "gt": "[17] (storage container) is directly in front (11 o'clock, bearing -15.6 deg).",
+    "v3_4": "[17] (box) is directly in front (12 o'clock, bearing +1.1 deg).",
+    "v3_5": "[4] at (-0.91, 0.03), [14] at (0.23, -0.23), [17] at (0.27, 0.14). Facing (1.14, -0.26) heading -14 deg. Target (1.18, 0.11) heading 5 deg. Bearing -19 deg, 11 o'clock: [17] (box) is directly in front."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "perspective",
+    "question": "If I stand at [4] facing [5], where is [7] relative to me?",
+    "gt": "[7] (toilet) is directly to the right (2 o'clock, bearing +71.7 deg).",
+    "v3_4": "[7] (toilet) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[4] at (0.65, 0.71), [5] at (0.82, 0.19), [7] at (-0.65, -0.14). Facing (0.17, -0.52) heading -71 deg. Target (-1.30, -0.85) heading -147 deg. Bearing 76 deg, 3 o'clock: [7] (toilet) is directly to the right."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "perspective",
+    "question": "If I stand at [10] facing [3], where is [9] relative to me?",
+    "gt": "[9] (chair) is directly in front (12 o'clock, bearing +9.8 deg).",
+    "v3_4": "[9] (chair) is directly in front (12 o'clock, bearing +1.1 deg).",
+    "v3_5": "[10] at (0.77, -0.05), [3] at (-0.48, -0.61), [9] at (0.40, -0.18). Facing (-1.25, -0.56) heading -156 deg. Target (-0.37, -0.13) heading -160 deg. Bearing 4 deg, 12 o'clock: [9] (chair) is directly in front."
+   },
+   {
+    "scene_id": "scene0016_00",
+    "task": "perspective",
+    "question": "If I stand at [6] facing [1], where is [18] relative to me?",
+    "gt": "[18] (pillow) is directly to the left (9 o'clock, bearing -81.2 deg).",
+    "v3_4": "[18] (pillow) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[6] at (0.26, 0.12), [1] at (-0.46, 0.33), [18] at (0.15, -0.18). Facing (-0.72, 0.21) heading 163 deg. Target (-0.11, -0.30) heading -110 deg. Bearing -83 deg, 9 o'clock: [18] (pillow) is directly to the left."
+   },
+   {
+    "scene_id": "scene0024_00",
+    "task": "perspective",
+    "question": "If I stand at [4] facing [8], where is [10] relative to me?",
+    "gt": "[10] (plant) is directly in front (12 o'clock, bearing +11.8 deg).",
+    "v3_4": "[10] (plant) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[4] at (0.30, 0.35), [8] at (-0.45, -0.43), [10] at (-0.55, -0.21). Facing (-0.75, -0.78) heading -134 deg. Target (-0.85, -0.56) heading -148 deg. Bearing 14 deg, 12 o'clock: [10] (plant) is directly in front."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "perspective",
+    "question": "If I stand at [2] facing [3], where is [5] relative to me?",
+    "gt": "[5] (tv) is front-right (2 o'clock, bearing +66.7 deg).",
+    "v3_4": "[5] (tv) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[2] at (-0.19, -0.61), [3] at (-0.53, -0.61), [5] at (-0.47, 0.33). Facing (-0.34, 0.00) heading 179 deg. Target (-0.28, 0.94) heading 106 deg. Bearing 73 deg, 2 o'clock: [5] (tv) is directly to the right."
+   },
+   {
+    "scene_id": "scene0014_00",
+    "task": "perspective",
+    "question": "If I stand at [15] facing [9], where is [4] relative to me?",
+    "gt": "[4] (door) is directly in front (12 o'clock, bearing +14.0 deg).",
+    "v3_4": "[4] (door) is directly in front (12 o'clock, bearing -1.1 deg).",
+    "v3_5": "[15] at (-0.14, -0.41), [9] at (-0.07, -0.21), [4] at (0.62, 0.72). Facing (0.07, 0.20) heading 70 deg. Target (0.76, 1.13) heading 57 deg. Bearing 13 deg, 12 o'clock: [4] (door) is directly in front."
+   },
+   {
+    "scene_id": "scene0013_00",
+    "task": "perspective",
+    "question": "If I stand at [0] facing [2], where is [4] relative to me?",
+    "gt": "[4] (armchair) is directly to the left (9 o'clock, bearing -78.9 deg).",
+    "v3_4": "[4] (armchair) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[0] at (-0.32, 0.52), [2] at (0.07, -0.75), [4] at (0.45, 0.65). Facing (0.39, -1.27) heading -73 deg. Target (0.77, 0.13) heading 10 deg. Bearing -83 deg, 9 o'clock: [4] (armchair) is directly to the left."
+   },
+   {
+    "scene_id": "scene0005_00",
+    "task": "perspective",
+    "question": "If I stand at [9] facing [0], where is [1] relative to me?",
+    "gt": "[1] (table) is front-left (11 o'clock, bearing -38.5 deg).",
+    "v3_4": "[1] (table) is directly in front (12 o'clock, bearing -1.3 deg).",
+    "v3_5": "[9] at (0.40, -0.16), [0] at (0.35, 0.52), [1] at (-0.07, 0.31). Facing (-0.05, 0.68) heading 94 deg. Target (-0.47, 0.47) heading 135 deg. Bearing -41 deg, 11 o'clock: [1] (table) is front-left."
+   }
+  ]
+ }
+}

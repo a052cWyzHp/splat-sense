@@ -46,7 +46,7 @@ def chart(res: dict, path: str) -> None:
     for i, s in enumerate(SP):
         for j, m in enumerate(("v3_3c", "v3_4", "v3_5")):
             v = 100 * G[m]["direction_collapse"]["splits"][s]["exact"]
-            ax.bar(i + (j - 1) * 0.27, v, 0.25, color=COLOR[m], lw=0); ax.text(i + (j - 1) * 0.27, v + 1.5, f"{v:.0f}%", ha="center", va="bottom", fontsize=10, color=ink)
+            ax.bar(i + (j - 1) * 0.27, v, 0.25, color=COLOR[m], lw=0); ax.text(i + (j - 1) * 0.27, v - 3 if v > 50 else v + 1.5, f"{v:.0f}%", ha="center", va="top" if v > 50 else "bottom", fontsize=10.5, fontweight="bold" if v > 50 else "normal", color=ink)
         ax.plot([i - 0.42, i + 0.42], [100 * res["formula_on_tokens"][s]] * 2, color=ink, lw=1.6, ls=(0, (3, 2)))
     ax.set_xticks(range(2), SP.values()); pct(ax)
 

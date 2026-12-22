@@ -54,6 +54,7 @@ DOCS = [
     WORKSPACE / "iteration3_3b_report.md",
     WORKSPACE / "iteration3_3c_report.md",
     WORKSPACE / "iteration3_4_report.md",
+    WORKSPACE / "iteration3_5_report.md",
     WORKSPACE / "AGENTS.md",
     WORKSPACE / "CLAUDE.md",
 ]
@@ -660,6 +661,15 @@ class TestAllDeliverables(unittest.TestCase):
         ref = diag(0.0, 0.1)
         self.assertTrue(swap_without_direction(diag(0.0, 0.2), ref)["pass"])
         self.assertFalse(swap_without_direction(diag(5.0, 0.05), ref)["pass"])  # coordinates in direction answers cannot carry the gate
+
+    def test_v3_5_results(self):
+        r = json.loads((WORKSPACE / "results" / "v3_5_eval_results.json").read_text(encoding="utf-8"))
+        safe = r["v3_5_eval"]["safety_post"]
+        self.assertEqual((safe["openrouter_api_calls"], safe["gemini_api_calls"]), (0, 0))
+        self.assertTrue(r["gates"]["v3_5"]["all_pass"] and r["gates"]["v3_5"]["all_pass_strict"])
+        self.assertFalse(r["gates"]["v3_4"]["all_pass_strict"])
+        p = {k: v["dev_fresh"]["exact"] for k, v in r["style_pilots"].items()}
+        self.assertGreater(p["v3_5_steps"] - p["v3_5_short"], 0.03)  # the pre-set rule for choosing the longer format
 
 
 if __name__ == "__main__":

@@ -19,6 +19,7 @@ Splat-Sense progresses through three Colab-Pro-friendly iterations:
 - **v3.3B (experimental)** — Adds a GRPO stage with automatic geometry rewards. Distance error drops, but the model still ignores object positions. See [iteration3_3b_report.md](iteration3_3b_report.md).
 - **v3.3C (experimental)** — Cuts answer time from about 3.7 s to 322 ms (4B) or 166 ms (0.6B student) with vLLM. See [iteration3_3c_report.md](iteration3_3c_report.md).
 - **v3.4 (experimental)** — Repairs the position token on the 0.6B model. Distance answers now come from geometry; direction answers do not yet. See [iteration3_4_report.md](iteration3_4_report.md).
+- **v3.5 (experimental)** — Fixes direction answers on the 0.6B model by showing the working first. See [iteration3_5_report.md](iteration3_5_report.md).
 
 ---
 
@@ -94,6 +95,16 @@ The distance gain is a better typical guess, not geometry: shuffling the held-ou
 
 The accuracy differences in this table are not statistically significant. The student is also the first recent model that partly reads object positions. [Full report](iteration3_3c_report.md) · [Chart](results/v3_3c_speed.jpg)
 
+### v3.5 Experiment: Direction Answers That Show Their Working (Qwen3-0.6B)
+
+| Metric | Held-out 3DGS v3.4 → v3.5 | ScanNet val v3.4 → v3.5 |
+| :--- | :---: | :---: |
+| 8-octant exact | `5.56%` → **`88.89%`** | `25.00%` → **`87.50%`** |
+| 8-octant within 45° | `61.11%` → **`100.00%`** | `53.12%` → **`93.75%`** |
+| Distance MAE, normalized (lower is better) | **`0.1358`** → `0.1746` | `0.1592` → **`0.1094`** |
+
+The model writes the coordinates, headings and bearing before naming a direction, so it no longer answers "directly in front" to everything. Distance error got worse in the held-out rooms, and direction answers take about 4.4 times as long. [Full report](iteration3_5_report.md) · [Chart](results/v3_5_comparison.jpg)
+
 ### v3.4 Experiment: Position-Token Repair (Qwen3-0.6B)
 
 | Metric | Held-out 3DGS v3.3C → v3.4 | ScanNet val v3.3C → v3.4 |
@@ -136,6 +147,7 @@ The model now reads object positions for coordinates and distances. Direction qu
 | [video_to_3d_and_spatial_reasoning.md](video_to_3d_and_spatial_reasoning.md) | Comparison of video-to-3DGS pipelines vs. native video/3D spatial reasoning models |
 | [overnight_report.md](overnight_report.md) | Iteration 1 report (v1 → v2 active spatial reasoning agent) |
 | [iteration2_report.md](iteration2_report.md) | Iteration 2 report (v2.1 RANSAC alignment, BEV de-overlap, house tour, orchard ripeness) |
+| [iteration3_5_report.md](iteration3_5_report.md) | Iteration 3.5 report (direction answers that show their working) |
 | [iteration3_4_report.md](iteration3_4_report.md) | Iteration 3.4 report (position-token repair, three pass/fail gates) |
 | [iteration3_3c_report.md](iteration3_3c_report.md) | Iteration 3.3C report (serving speed, 0.6B student, SceneSplat check) |
 | [iteration3_3b_report.md](iteration3_3b_report.md) | Iteration 3.3B report (GRPO with deterministic rewards, SFT vs. SFT+GRPO) |
